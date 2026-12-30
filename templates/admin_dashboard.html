@@ -1,0 +1,62 @@
+  <div class="admin-heading"><div><div class="eyebrow">ADMIN / COLLEGE-WIDE ANALYTICS</div><h1>Campus health at a glance.</h1><p class="muted">Aggregated signals for timely, human-led student support.</p></div><div class="admin-actions"><a class="btn btn-outline-dark" href="{{ url_for('admin_timetable') }}">📅 Timetable Library</a><a class="btn btn-outline-dark" href="{{ url_for('admin_campus_command_center') }}">Open Command Center</a>
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard | CampusMind AI{% endblock %}
+{% block content %}
+<div class="container-fluid page-wrap admin-shell">
+  <div class="admin-heading"><div><div class="eyebrow">ADMIN / COLLEGE-WIDE ANALYTICS</div><h1>Campus health at a glance.</h1><p class="muted">Aggregated signals for timely, human-led student support.</p></div><div class="admin-actions"><a class="btn btn-outline-dark" href="{{ url_for('admin_campus_command_center') }}">Open Command Center</a><a class="btn btn-outline-dark" href="{{ url_for('admin_campus_pulse') }}">Open Campus Pulse</a><button id="campus-insight-button" class="btn btn-dark" type="button" data-insight-url="{{ url_for('admin_ai_insight', department=selected_department, year=selected_year, section=selected_section, risk=selected_risk) }}">Generate Campus AI Insight <span>✦</span></button></div></div>
+
+  <div class="admin-metric-grid"><div class="metric-card admin-metric"><span>Total Students</span><strong class="animated-number" data-target="{{ campus_student_count }}">0</strong><small>college-wide</small></div><div class="metric-card admin-metric"><span>Total Faculty</span><strong class="animated-number" data-target="{{ faculty_count }}">0</strong><small>college-wide</small></div><div class="metric-card admin-metric"><span>Departments</span><strong class="animated-number" data-target="{{ department_count }}">0</strong><small>active departments</small></div><div class="metric-card admin-metric"><span>Average Attendance</span><strong class="animated-number" data-target="{{ analytics.average_attendance }}" data-suffix="%">0</strong><small>{% if is_filtered %}current view{% else %}college-wide{% endif %}</small></div><div class="metric-card admin-metric"><span>Average Marks</span><strong class="animated-number" data-target="{{ analytics.average_marks }}" data-suffix="%">0</strong><small>{% if is_filtered %}current view{% else %}college-wide{% endif %}</small></div><div class="metric-card admin-metric admin-readiness"><span>Career Readiness</span><strong class="animated-number" data-target="{{ analytics.career_readiness }}" data-suffix="%">0</strong><small>{% if is_filtered %}current view{% else %}college-wide{% endif %}</small></div></div>
+  <div class="admin-risk-strip"><span>Students At Risk</span><b class="risk-number-high animated-number" data-target="{{ analytics.risk_counts.HIGH }}">0</b><b class="risk-number-medium animated-number" data-target="{{ analytics.risk_counts.MEDIUM }}">0</b><b class="risk-number-low animated-number" data-target="{{ analytics.risk_counts.LOW }}">0</b></div>
+
+  <section class="surface parent-alert-summary">
+    <div class="filter-heading"><div><div class="eyebrow">📱 PARENT ATTENDANCE ALERTS</div><h3>Notification overview</h3></div><a class="text-link" href="{{ url_for('admin_attendance_notifications') }}">Open alert log</a></div>
+    <div class="admin-metric-grid">
+      <div class="metric-card admin-metric"><span>Total alerts</span><strong>{{ alert_summary.total }}</strong><small>all records</small></div>
+      <div class="metric-card admin-metric"><span>Sent</span><strong>{{ alert_summary.sent }}</strong><small>successful</small></div>
+      <div class="metric-card admin-metric"><span>Failed</span><strong>{{ alert_summary.failed }}</strong><small>needs retry</small></div>
+      <div class="metric-card admin-metric"><span>Demo</span><strong>{{ alert_summary.demo }}</strong><small>demo mode</small></div>
+      <div class="metric-card admin-metric"><span>Invalid</span><strong>{{ alert_summary.invalid }}</strong><small>invalid numbers</small></div>
+      <div class="metric-card admin-metric"><span>Today's alerts</span><strong>{{ alert_summary.today }}</strong><small>today</small></div>
+    </div>
+  </section>
+
+  <section class="surface admin-filter-panel"><div class="filter-heading"><div><div class="eyebrow">COLLEGE EXPLORER</div><h3>Filter aggregate signals</h3><small class="muted">Showing {{ analytics.total_students }} of {{ campus_student_count }} students in the current view.</small></div><a class="text-link" href="{{ url_for('admin_dashboard') }}">Clear filters</a></div><form method="get" class="admin-filters"><label>Department<select name="department"><option value="">All departments</option>{% for department in departments %}<option value="{{ department.id }}" {% if selected_department == department.id %}selected{% endif %}>{{ department.code }} · {{ department.name }}</option>{% endfor %}</select></label><label>Year<select name="year"><option value="">All years</option>{% for year in years %}<option value="{{ year }}" {% if selected_year == year %}selected{% endif %}>Year {{ year }}</option>{% endfor %}</select></label><label>Section<select name="section"><option value="">All sections</option>{% for section in sections %}<option value="{{ section }}" {% if selected_section == section %}selected{% endif %}>Section {{ section }}</option>{% endfor %}</select></label><label>Risk Level<select name="risk"><option value="">All risk levels</option><option value="LOW" {% if selected_risk == 'LOW' %}selected{% endif %}>Low</option><option value="MEDIUM" {% if selected_risk == 'MEDIUM' %}selected{% endif %}>Medium</option><option value="HIGH" {% if selected_risk == 'HIGH' %}selected{% endif %}>High</option></select></label><button class="btn btn-dark" type="submit">Apply filters</button></form></section>
+
+  <section id="campus-insight-panel" class="surface campus-insight-panel d-none"><div class="eyebrow">CAMPUSMIND / AGGREGATE INSIGHT</div><p id="campus-insight-text"></p><small>Generated from the currently filtered database aggregates.</small></section>
+
+  <div class="admin-chart-grid"><section class="surface admin-chart-panel"><div class="eyebrow">ACADEMIC PERFORMANCE</div><h3>Department performance</h3><div id="department-performance-chart"></div></section><section class="surface admin-chart-panel"><div class="eyebrow">PRESENCE OVER TIME</div><h3>Attendance trends</h3><div id="attendance-trends-chart"></div></section><section class="surface admin-chart-panel"><div class="eyebrow">EARLY SUPPORT</div><h3>Risk distribution</h3><div id="risk-distribution-chart"></div></section><section class="surface admin-chart-panel"><div class="eyebrow">SUBJECT SIGNALS</div><h3>Subject performance</h3><div id="subject-performance-chart"></div></section><section class="surface admin-chart-panel"><div class="eyebrow">CAREER PATHS</div><h3>Career readiness</h3><div id="career-readiness-chart"></div></section><section class="surface admin-chart-panel"><div class="eyebrow">SKILL DEVELOPMENT</div><h3>Skill gaps</h3><div id="skill-gaps-chart"></div></section></div>
+
+  <section class="surface attention-panel"><div class="filter-heading"><div><div class="eyebrow">EARLY SUPPORT QUEUE</div><h3>Students Requiring Attention</h3></div><span class="small muted">Medium and high risk signals</span></div><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Student</th><th>Department</th><th>Attendance</th><th>Average Marks</th><th>Risk</th><th>Action</th></tr></thead><tbody>{% for row in analytics.attention %}<tr><td><a class="student-table-link" href="{{ url_for('student_profile', student_id=row.student.id) }}"><strong>{{ row.student.user.name }}</strong><small>{{ row.student.student_id }}</small></a></td><td>{{ row.student.department.code }}</td><td>{{ row.student.attendance|round|int }}%</td><td>{{ row.student.average_grade|round|int }}%</td><td><span class="pill pill-{{ row.risk.level|lower }}">{{ row.risk.level }} · {{ row.risk.score }}</span></td><td><a class="text-link" href="{{ url_for('student_profile', student_id=row.student.id) }}">Review profile →</a></td></tr>{% else %}<tr><td colspan="6" class="empty-table">No medium or high risk students in this view.</td></tr>{% endfor %}</tbody></table></div></section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  renderPlot('department-performance-chart', {{ analytics.charts.department_performance|safe }});
+  renderPlot('attendance-trends-chart', {{ analytics.charts.attendance_trends|safe }});
+  renderPlot('risk-distribution-chart', {{ analytics.charts.risk_distribution|safe }});
+  renderPlot('subject-performance-chart', {{ analytics.charts.subject_performance|safe }});
+  renderPlot('career-readiness-chart', {{ analytics.charts.career_readiness|safe }});
+  renderPlot('skill-gaps-chart', {{ analytics.charts.skill_gaps|safe }});
+  const campusInsightButton = document.getElementById('campus-insight-button');
+  campusInsightButton.addEventListener('click', async () => {
+    const panel = document.getElementById('campus-insight-panel');
+    const text = document.getElementById('campus-insight-text');
+    campusInsightButton.disabled = true;
+    campusInsightButton.classList.add('is-loading');
+    campusInsightButton.textContent = 'Generating insight...';
+    try {
+      const response = await fetch(campusInsightButton.dataset.insightUrl, {method: 'POST', headers: {'Accept': 'application/json', 'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content}});
+      if (!response.ok) throw new Error('Insight unavailable');
+      text.textContent = (await response.json()).insight;
+      panel.classList.remove('d-none');
+    } catch (error) {
+      text.textContent = 'The campus insight could not be generated right now.';
+      panel.classList.remove('d-none');
+    } finally {
+      campusInsightButton.classList.remove('is-loading');
+      campusInsightButton.disabled = false;
+      campusInsightButton.textContent = 'Generate Campus AI Insight ✦';
+    }
+  });
+</script>
+{% endblock %}

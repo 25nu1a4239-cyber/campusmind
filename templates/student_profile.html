@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Student Academic Profile | CampusMind AI{% endblock %}
+{% block content %}
+<div class="container-fluid page-wrap profile-shell">
+  <a class="text-link" href="{{ url_for('faculty_dashboard') }}">← Back to student list</a>
+  <div class="profile-head mt-3"><div class="avatar large">{{ student.user.name[0] }}</div><div><div class="eyebrow">{{ student.student_id }} · {{ student.department.code }} · YEAR {{ student.year }} · SECTION {{ student.section }}</div><h1>{{ student.user.name }}</h1><p class="muted">{{ student.program }} · Career goal: {{ student.career_goal }}</p></div><span class="pill pill-{{ risk.level|lower }} ms-auto">{{ risk.level }} risk · {{ risk.score }}</span></div>
+
+  <div class="profile-actions"><button id="faculty-insight-button" class="btn btn-dark" type="button" data-insight-url="{{ url_for('faculty_ai_insight', student_id=student.id) }}">Generate AI Insight <span>✦</span></button><span class="small muted">This action uses only this authorized student profile.</span></div>
+  <section id="faculty-insight-panel" class="surface faculty-insight-panel d-none"><div class="eyebrow">CAMPUSMIND / FACULTY INSIGHT</div><h3 id="faculty-insight-summary"></h3><div class="profile-insight-columns"><div><strong>Main factors</strong><ul id="faculty-insight-factors"></ul></div><div><strong>Recommended actions</strong><ul id="faculty-insight-actions"></ul></div></div></section>
+
+  <div class="profile-stat-grid"><div class="profile-stat"><small>Attendance</small><strong>{{ student.attendance|round|int }}%</strong></div><div class="profile-stat"><small>Marks</small><strong>{{ student.average_grade|round|int }}%</strong></div><div class="profile-stat"><small>Performance trend</small><strong class="trend-{{ trend.label|lower|replace(' ', '-') }}">{{ trend.label }}</strong><span>{{ trend.delta }} points</span></div><div class="profile-stat"><small>Assignments</small><strong>{{ student.assignments|length }}</strong></div></div>
+
+  <section class="surface profile-panel mt-3"><div class="eyebrow">PARENT / GUARDIAN</div><h3>Emergency contact</h3>{% if student.parent_name or student.parent_mobile %}<div class="profile-subject"><span>Name</span><b>{{ student.parent_name or 'Parent/Guardian' }}</b></div><div class="profile-subject"><span>Relationship</span><b>{{ student.relationship or 'Parent' }}</b></div><div class="profile-subject"><span>Mobile</span><b>{{ mask_phone(student.parent_mobile) if student.parent_mobile else 'Not available' }}</b></div>{% else %}<p class="muted">No parent or guardian contact has been recorded yet.</p>{% endif %}</section>
+
+  <div class="row g-3 mt-1"><div class="col-lg-7"><section class="surface profile-panel"><div class="eyebrow">SIGNAL OVERVIEW</div><h3>Attendance and marks</h3><div id="profile-chart"></div><p class="muted profile-trend-detail">{{ trend.detail }}</p></section></div><div class="col-lg-5"><section class="surface profile-panel"><div class="eyebrow">ACADEMIC ATTENTION</div><h3>Weak subjects</h3>{% for item in weak_subjects %}<div class="profile-subject"><span>{{ item.subject }}</span><b>{{ item.average }}%</b></div>{% else %}<p class="muted">No subject marks recorded.</p>{% endfor %}<div class="eyebrow profile-subsection">RISK FACTORS</div>{% for label, value in risk_factors.items() %}<div class="risk-factor"><span>{{ label }}</span><div><i style="width: {{ [value * 2, 100]|min }}%"></i></div></div>{% endfor %}</section></div></div>
+
+  <section class="surface profile-panel profile-recommendations"><div class="eyebrow">SUPPORT OPTIONS</div><h3>AI recommendations</h3><div class="profile-recommendation-grid">{% for item in recommendations %}<div class="recommendation"><span class="rec-dot {{ item.kind }}"></span><div><strong>{{ item.title }}</strong><p>{{ item.text }}</p></div></div>{% else %}<p class="muted">No recommendations recorded.</p>{% endfor %}</div></section>
+
+  <section class="surface profile-panel"><div class="eyebrow">RECENT MARKS</div><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Subject</th><th>Assessment</th><th>Score</th></tr></thead><tbody>{% for mark in student.marks|sort(attribute='id', reverse=true) %}<tr><td>{{ mark.subject.name }}</td><td>{{ mark.assessment_name }}</td><td><strong>{{ mark.percentage|round|int }}%</strong></td></tr>{% endfor %}</tbody></table></div></section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  renderPlot('profile-chart', {{ chart|safe }});
+  const insightButton = document.getElementById('faculty-insight-button');
+  insightButton.addEventListener('click', async () => {
+    const panel = document.getElementById('faculty-insight-panel');
+    const summary = document.getElementById('faculty-insight-summary');
+    const factors = document.getElementById('faculty-insight-factors');
+    const actions = document.getElementById('faculty-insight-actions');
+    insightButton.disabled = true;
+    insightButton.classList.add('is-loading');
+    insightButton.textContent = 'Generating insight...';
+    try {
+      const response = await fetch(insightButton.dataset.insightUrl, {method: 'POST', headers: {'Accept': 'application/json', 'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content}});
+      if (!response.ok) throw new Error('Unable to generate insight');
+      const data = await response.json();
+      summary.textContent = data.explanation;
+      factors.replaceChildren(...data.main_factors.map((factor) => { const item = document.createElement('li'); item.textContent = `${factor.name}: ${factor.detail}`; return item; }));
+      actions.replaceChildren(...data.recommended_actions.map((action) => { const item = document.createElement('li'); item.textContent = action; return item; }));
+      panel.classList.remove('d-none');
+    } catch (error) {
+      panel.classList.remove('d-none');
+      summary.textContent = 'The insight could not be generated right now.';
+    } finally {
+      insightButton.classList.remove('is-loading');
+      insightButton.disabled = false;
+      insightButton.textContent = 'Generate AI Insight ✦';
+    }
+  });
+</script>
+{% endblock %}

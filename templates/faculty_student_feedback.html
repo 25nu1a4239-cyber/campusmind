@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}AI Student Feedback Generator | CampusMindECAP{% endblock %}
+{% block content %}
+<div class="container-fluid page-wrap feedback-shell">
+  <div class="feedback-heading">
+    <div><div class="eyebrow">FACULTY / HUMAN-IN-THE-LOOP AI</div><h1>AI Student Feedback Generator</h1><p class="muted">Generate personalized, data-informed academic feedback in seconds.</p></div>
+    <a class="btn btn-outline-dark" href="{{ url_for('faculty_feedback_history') }}">Feedback history</a>
+  </div>
+  <div class="feedback-layout">
+    <aside class="surface feedback-controls">
+      <div class="eyebrow">SELECT STUDENT</div>
+      <label for="student-search">Search by name or roll number</label>
+      <input id="student-search" class="form-control" type="search" placeholder="Search 25NU1A4238 or name" autocomplete="off">
+      <div id="student-results" class="feedback-search-results" role="listbox"></div>
+      <div id="selected-student" class="selected-student muted">Choose a student to load academic data.</div>
+      <hr>
+      <div class="eyebrow">FEEDBACK SETTINGS</div>
+      <label for="feedback-type">Type</label><select id="feedback-type" class="form-select">{% for item in feedback_types %}<option>{{ item }}</option>{% endfor %}</select>
+      <label for="feedback-tone">Tone</label><select id="feedback-tone" class="form-select">{% for item in tones %}<option>{{ item }}</option>{% endfor %}</select>
+      <label for="feedback-length">Length</label><select id="feedback-length" class="form-select">{% for item in lengths %}<option>{{ item }}</option>{% endfor %}</select>
+      <label for="feedback-subject">Subject</label><select id="feedback-subject" class="form-select"><option value="">All subjects</option>{% for subject in subjects %}<option value="{{ subject.id }}">{{ subject.code }} · {{ subject.name }}</option>{% endfor %}</select>
+      <button id="generate-feedback" class="btn btn-dark w-100 mt-3" type="button" disabled>Generate feedback</button>
+      <p class="small muted mt-3 mb-0">AI assists faculty. Faculty makes the final decision. Only recorded academic data is used.</p>
+    </aside>
+    <main>
+      <section class="surface feedback-snapshot-panel">
+        <div class="panel-heading"><div><div class="eyebrow">ACADEMIC SNAPSHOT</div><h2 id="snapshot-title">Select a student</h2></div><span id="snapshot-risk" class="pill pill-watch">Data unavailable</span></div>
+        <div class="feedback-snapshot-grid"><div><small>Attendance</small><strong id="snapshot-attendance">Data unavailable</strong></div><div><small>Average marks</small><strong id="snapshot-marks">Data unavailable</strong></div><div><small>Assignments</small><strong id="snapshot-assignments">Data unavailable</strong></div><div><small>Performance trend</small><strong id="snapshot-trend">Data unavailable</strong></div><div><small>Strongest subject</small><strong id="snapshot-strongest">Data unavailable</strong></div><div><small>Area needing attention</small><strong id="snapshot-attention">Data unavailable</strong></div></div>
+      </section>
+      <section id="feedback-result" class="surface feedback-result-panel d-none">
+        <div class="panel-heading"><div><div class="eyebrow">STUDENT FEEDBACK</div><h2>AI-generated draft</h2></div><span id="feedback-status" class="pill pill-watch">DRAFT</span></div>
+        <div class="feedback-columns"><div><h3>Strengths</h3><ul id="feedback-strengths"></ul></div><div><h3>Areas to Improve</h3><ul id="feedback-improvements"></ul></div><div><h3>Recommended Action</h3><ul id="feedback-recommendations"></ul></div></div>
+        <label for="feedback-text" class="eyebrow mt-3">FINAL FEEDBACK</label><textarea id="feedback-text" class="form-control feedback-editor" rows="7"></textarea>
+        <p class="small muted">AI-generated draft - Faculty review required.</p>
+        <div class="feedback-actions"><button id="regenerate-feedback" class="btn btn-outline-dark" type="button">Regenerate</button><button id="copy-feedback" class="btn btn-outline-dark" type="button">Copy</button><button id="save-feedback" class="btn btn-dark" type="button">Save feedback</button><button id="finalize-feedback" class="btn btn-teal" type="button" disabled>Finalize</button></div>
+        <div class="feedback-why"><div class="eyebrow">WHY THIS FEEDBACK?</div><p>Feedback was based on:</p><ul id="feedback-evidence"></ul></div>
+      </section>
+    </main>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const feedbackState = {student: null, snapshot: null, draft: null, id: null};
+  const csrf = document.querySelector('meta[name="csrf-token"]').content;
+  const searchInput = document.getElementById('student-search');
+  const results = document.getElementById('student-results');
+  const selected = document.getElementById('selected-student');
+  const subjectSelect = document.getElementById('feedback-subject');
+  const safe = (value) => value === null || value === undefined || value === '' ? 'Data unavailable' : value;
+  const percent = (value) => value === null || value === undefined ? 'Data unavailable' : `${Math.round(value)}%`;
+  async function searchStudents() {
+    const response = await fetch(`{{ url_for('faculty_feedback_students') }}?q=${encodeURIComponent(searchInput.value)}`);
+    const students = await response.json();
+    results.replaceChildren(...students.map((student) => {
+      const button = document.createElement('button');
+      const name = document.createElement('strong');
+      const details = document.createElement('small');
+      button.type = 'button';
+      button.className = 'feedback-student-option';
+      name.textContent = student.name;
+      details.textContent = `${student.student_id} · ${student.department} · Section ${student.section}`;
+      button.append(name, details);
+      button.addEventListener('click', () => selectStudent(student));
+      return button;
+    }));
+  }
+  async function selectStudent(student) {
+    feedbackState.student = student; feedbackState.snapshot = null; feedbackState.draft = null; feedbackState.id = null; results.replaceChildren(); searchInput.value = student.student_id; selected.textContent = `${student.name} · ${student.student_id} · ${student.department} · Section ${student.section}`; document.getElementById('generate-feedback').disabled = false; await generate(true);
+  }
+  function renderSnapshot(snapshot) {
+    document.getElementById('snapshot-title').textContent = feedbackState.student.name;
+    document.getElementById('snapshot-attendance').textContent = percent(snapshot.attendance);
+    document.getElementById('snapshot-marks').textContent = percent(snapshot.average_marks);
+    document.getElementById('snapshot-assignments').textContent = percent(snapshot.assignment_completion);
+    document.getElementById('snapshot-trend').textContent = safe(snapshot.trend?.label);
+    document.getElementById('snapshot-strongest').textContent = snapshot.strongest_subject ? `${snapshot.strongest_subject.name} (${Math.round(snapshot.strongest_subject.average)}%)` : 'Data unavailable';
+    document.getElementById('snapshot-attention').textContent = snapshot.attention_subject ? `${snapshot.attention_subject.name} (${Math.round(snapshot.attention_subject.average)}%)` : 'Data unavailable';
+    document.getElementById('snapshot-risk').textContent = `${safe(snapshot.risk_level)} risk`;
+  }
+  function renderList(id, items) { document.getElementById(id).replaceChildren(...(items || []).map((text) => { const li = document.createElement('li'); li.textContent = text; return li; })); }
+  function renderDraft(data) {
+    feedbackState.draft = data; feedbackState.snapshot = data.snapshot; renderSnapshot(data.snapshot); document.getElementById('feedback-result').classList.remove('d-none'); renderList('feedback-strengths', data.strengths); renderList('feedback-improvements', data.improvement_areas); renderList('feedback-recommendations', data.recommendations); document.getElementById('feedback-text').value = data.feedback_text; document.getElementById('feedback-status').textContent = data.status || 'DRAFT'; document.getElementById('finalize-feedback').disabled = !feedbackState.id;
+    const evidence = [['Attendance', percent(data.snapshot.attendance)], ['Average marks', percent(data.snapshot.average_marks)], ['Assignment completion', percent(data.snapshot.assignment_completion)], ['Performance trend', safe(data.snapshot.trend?.label)]]; renderList('feedback-evidence', evidence.map((item) => `${item[0]}: ${item[1]}`));
+  }
+  async function generate(initial = false) { if (!feedbackState.student) return; const button = document.getElementById('generate-feedback'); button.disabled = true; button.classList.add('is-loading'); button.textContent = 'Generating...'; const payload = {student_id: feedbackState.student.id, feedback_type: document.getElementById('feedback-type').value, tone: document.getElementById('feedback-tone').value, length: document.getElementById('feedback-length').value, subject_id: subjectSelect.value || null}; try { const response = await fetch('{{ url_for('generate_faculty_feedback') }}', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf}, body: JSON.stringify(payload)}); if (response.ok) renderDraft(await response.json()); } finally { button.classList.remove('is-loading'); button.disabled = false; button.textContent = 'Generate feedback'; } }
+  async function save() { if (!feedbackState.draft) return; const data = feedbackState.draft; const response = await fetch('{{ url_for('save_faculty_feedback') }}', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf}, body: JSON.stringify({...data, id: feedbackState.id, feedback_text: document.getElementById('feedback-text').value, student_id: feedbackState.student.id})}); if (response.ok) { const saved = await response.json(); feedbackState.id = saved.id; document.getElementById('feedback-status').textContent = saved.status; document.getElementById('finalize-feedback').disabled = false; alert('Feedback saved.'); } }
+  searchInput.addEventListener('input', searchStudents); document.getElementById('generate-feedback').addEventListener('click', () => generate()); document.getElementById('regenerate-feedback').addEventListener('click', () => generate()); document.getElementById('save-feedback').addEventListener('click', save); document.getElementById('copy-feedback').addEventListener('click', async () => { await navigator.clipboard.writeText(document.getElementById('feedback-text').value); alert('Feedback copied.'); }); document.getElementById('finalize-feedback').addEventListener('click', async () => { const response = await fetch(`/faculty/student-feedback/${feedbackState.id}/finalize`, {method: 'POST', headers: {'X-CSRFToken': csrf}}); if (response.ok) { document.getElementById('feedback-status').textContent = 'FINALIZED'; document.getElementById('finalize-feedback').disabled = true; } });
+</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Campus Pulse | CampusMind AI{% endblock %}
+{% block content %}
+<div class="container-fluid page-wrap campus-pulse-shell">
+  <div class="pulse-heading"><div><div class="eyebrow">CAMPUS PULSE / ANONYMOUS AGGREGATES</div><h1>How is the campus moving?</h1><p class="muted">College-wide signals for seeing patterns early without exposing individual student information.</p></div><button id="pulse-insight-button" class="btn btn-dark" type="button" data-insight-url="{{ url_for('admin_campus_pulse_insight') }}">Generate Campus Insight <span>✦</span></button></div>
+  <div class="pulse-metric-grid"><div class="pulse-metric-card teal"><span>Academic Health</span><strong>{{ pulse.academic_health }}%</strong><small>aggregate campus signal</small></div><div class="pulse-metric-card gold"><span>Attendance Trend</span><strong>{{ pulse.attendance }}%</strong><small>average recorded presence</small></div><div class="pulse-metric-card rose"><span>Career Readiness</span><strong>{{ pulse.career_readiness }}%</strong><small>average profile readiness</small></div><div class="pulse-metric-card coral"><span>Students At Risk</span><strong>{{ pulse.students_at_risk }}</strong><small>medium or high signals</small></div><div class="pulse-metric-card blue"><span>Most Challenging Subject</span><strong class="subject-metric">{{ pulse.challenging_subject }}</strong><small>lowest aggregate marks</small></div></div>
+  <section id="pulse-insight-panel" class="surface pulse-insight-panel d-none"><div class="eyebrow">CAMPUSMIND / AGGREGATE INSIGHT</div><p id="pulse-insight-text"></p><small>Generated only from anonymous college-level aggregates.</small></section>
+  <div class="pulse-chart-grid"><section class="surface pulse-chart-panel"><div class="eyebrow">ACADEMIC HEALTH</div><h3>Academic Health</h3><div id="pulse-academic-health"></div></section><section class="surface pulse-chart-panel"><div class="eyebrow">PRESENCE / TIME</div><h3>Attendance Trend</h3><div id="pulse-attendance-trend"></div></section><section class="surface pulse-chart-panel"><div class="eyebrow">CAREER PATHS</div><h3>Career Readiness</h3><div id="pulse-career-readiness"></div></section><section class="surface pulse-chart-panel"><div class="eyebrow">EARLY SUPPORT</div><h3>Students At Risk</h3><div id="pulse-students-at-risk"></div></section><section class="surface pulse-chart-panel"><div class="eyebrow">SUBJECT SIGNALS</div><h3>Most Challenging Subjects</h3><div id="pulse-challenging-subjects"></div></section><section class="surface pulse-chart-panel"><div class="eyebrow">DEPARTMENTS</div><h3>Department Performance</h3><div id="pulse-department-performance"></div></section></div>
+  <p class="pulse-privacy-note">Campus Pulse intentionally shows aggregate patterns only. Individual students, names, roll numbers, and profile records are not displayed here.</p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  renderPlot('pulse-academic-health', {{ pulse.charts.academic_health|safe }});
+  renderPlot('pulse-attendance-trend', {{ pulse.charts.attendance_trend|safe }});
+  renderPlot('pulse-career-readiness', {{ pulse.charts.career_readiness|safe }});
+  renderPlot('pulse-students-at-risk', {{ pulse.charts.students_at_risk|safe }});
+  renderPlot('pulse-challenging-subjects', {{ pulse.charts.challenging_subjects|safe }});
+  renderPlot('pulse-department-performance', {{ pulse.charts.department_performance|safe }});
+  const pulseButton = document.getElementById('pulse-insight-button');
+  pulseButton.addEventListener('click', async () => {
+    const panel = document.getElementById('pulse-insight-panel');
+    const text = document.getElementById('pulse-insight-text');
+    pulseButton.disabled = true;
+    pulseButton.classList.add('is-loading');
+    pulseButton.textContent = 'Generating insight...';
+    try {
+      const response = await fetch(pulseButton.dataset.insightUrl, {method: 'POST', headers: {'Accept': 'application/json', 'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content}});
+      if (!response.ok) throw new Error('Insight unavailable');
+      text.textContent = (await response.json()).insight;
+    } catch (error) {
+      text.textContent = 'The campus insight could not be generated right now.';
+    } finally {
+      panel.classList.remove('d-none');
+      pulseButton.classList.remove('is-loading');
+      pulseButton.disabled = false;
+      pulseButton.textContent = 'Generate Campus Insight ✦';
+    }
+  });
+</script>
+{% endblock %}

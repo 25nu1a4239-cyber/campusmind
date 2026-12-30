@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Parent Attendance Alerts | CampusMind AI{% endblock %}
+{% block content %}
+<div class="container-fluid page-wrap admin-shell">
+  <div class="admin-heading"><div><div class="eyebrow">ADMIN / PARENT ATTENDANCE ALERTS</div><h1>Notification log</h1><p class="muted">Monitoring parent absence alerts across departments and subjects.</p></div><a class="btn btn-outline-dark" href="{{ url_for('admin_dashboard') }}">Back to dashboard</a></div>
+
+  <section class="surface admin-filter-panel">
+    <form method="get" class="admin-filters">
+      <label>Date<input type="date" name="date" value="{{ selected.date or '' }}"></label>
+      <label>Branch<select name="branch"><option value="">All branches</option>{% for branch in branches %}<option value="{{ branch }}" {% if selected.branch == branch %}selected{% endif %}>{{ branch }}</option>{% endfor %}</select></label>
+      <label>Section<select name="section"><option value="">All sections</option>{% for section in sections %}<option value="{{ section }}" {% if selected.section == section %}selected{% endif %}>{{ section }}</option>{% endfor %}</select></label>
+      <label>Faculty<select name="faculty"><option value="">All faculties</option>{% for faculty in faculties %}<option value="{{ faculty.id }}" {% if selected.faculty|string == faculty.id|string %}selected{% endif %}>{{ faculty.user.name }}</option>{% endfor %}</select></label>
+      <label>Subject<select name="subject"><option value="">All subjects</option>{% for subject in subjects %}<option value="{{ subject.id }}" {% if selected.subject|string == subject.id|string %}selected{% endif %}>{{ subject.code }} · {{ subject.name }}</option>{% endfor %}</select></label>
+      <label>Status<select name="status"><option value="">All statuses</option>{% for status in statuses %}<option value="{{ status }}" {% if selected.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select></label>
+      <button class="btn btn-dark" type="submit">Apply filters</button>
+    </form>
+  </section>
+
+  <section class="surface attention-panel">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Branch</th>
+            <th>Section</th>
+            <th>Subject</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Parent mobile</th>
+            <th>Status</th>
+            <th>Sent time</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for alert in notifications %}
+          <tr>
+            <td><strong>{{ alert.student.user.name }}</strong><small>{{ alert.student.student_id }}</small></td>
+            <td>{{ alert.student.department.code }}</td>
+            <td>{{ alert.student.section }}</td>
+            <td>{{ alert.attendance.subject.name }}</td>
+            <td>{{ alert.attendance.attendance_date.isoformat() }}</td>
+            <td>{{ alert.attendance.subject.name }} class</td>
+            <td>{{ mask_phone(alert.parent_mobile) if alert.parent_mobile else '—' }}</td>
+            <td><span class="pill pill-{{ 'danger' if alert.status in ['FAILED', 'INVALID_NUMBER'] else 'success' if alert.status in ['SENT', 'DEMO'] else 'warning' }}">{{ alert.status }}</span></td>
+            <td>{{ alert.sent_at.strftime('%H:%M %p') if alert.sent_at else '—' }}</td>
+            <td>{% if alert.status == 'FAILED' or alert.status == 'INVALID_NUMBER' %}<form method="post" action="{{ url_for('retry_attendance_notification', notification_id=alert.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-sm btn-outline-dark" type="submit">Retry</button></form>{% else %}<span class="muted">—</span>{% endif %}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="9" class="empty-table">No parent attendance alerts recorded.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

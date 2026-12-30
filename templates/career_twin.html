@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Career Twin | CampusMind AI{% endblock %}
+{% block content %}
+<div class="container-fluid page-wrap career-twin-shell">
+  <div class="career-twin-heading">
+    <div><div class="eyebrow">YOUR DIRECTION / CAREER TWIN</div><h1>Make your next opportunity legible.</h1><p class="muted">Compare your stored skills with the requirements for a career you are exploring.</p></div>
+    <form method="get" action="{{ url_for('career_twin') }}" class="career-selector"><label for="career-choice">Explore a career</label><select id="career-choice" name="career" onchange="this.form.submit()">{% for option in twin.career_options %}<option value="{{ option }}" {% if option == twin.career %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></form>
+  </div>
+
+  <section class="career-twin-hero surface">
+    <div><div class="eyebrow">CURRENT CAREER TWIN</div><h2>{{ twin.career }}</h2><p class="muted">Readiness is calculated from your current skill records and their stored proficiency levels.</p></div>
+    <div class="readiness-score"><small>Career Readiness Score</small><strong>{{ twin.readiness_score }}<em>/100</em></strong><span>{% if twin.readiness_score >= 75 %}Strong foundation{% elif twin.readiness_score >= 50 %}Build a few gaps{% else %}Early exploration{% endif %}</span></div>
+  </section>
+
+  <div class="career-skill-grid">
+    <section class="surface career-skill-panel"><div class="eyebrow">YOUR PROFILE</div><h3>Current Skills</h3>{% for skill in twin.current_skills %}<div class="skill-status"><span>{{ skill.name }}</span><b>{{ skill.proficiency }}%</b></div>{% else %}<p class="muted">No skills are recorded yet.</p>{% endfor %}</section>
+    <section class="surface career-skill-panel"><div class="eyebrow">TARGET PROFILE</div><h3>Required Skills</h3>{% for skill in twin.required_skills %}<div class="skill-status"><span>{{ skill.name }}</span><b class="skill-check {% if skill.available %}available{% else %}missing{% endif %}">{% if skill.available %}✓{% else %}✗{% endif %}</b></div>{% endfor %}</section>
+    <section class="surface career-skill-panel missing-panel"><div class="eyebrow">NEXT GAPS</div><h3>Missing Skills</h3>{% for skill in twin.missing_skills %}<div class="missing-skill"><span>✗</span><strong>{{ skill }}</strong></div>{% else %}<p class="muted">No missing requirements for this career.</p>{% endfor %}</section>
+  </div>
+
+  <section class="roadmap-section"><div class="eyebrow">PERSONALIZED PATH</div><div class="roadmap-heading"><h2>Your roadmap</h2><span>Four focused milestones</span></div><div class="roadmap-grid">{% for step in twin.roadmap %}<article class="roadmap-step"><div class="roadmap-month">{{ step.month }}</div><div class="roadmap-arrow">→</div><h3>{{ step.topic }}</h3><p>{{ step.reason }}</p></article>{% endfor %}</div></section>
+  <p class="prototype-note">Career readiness is a guidance signal based on the skills currently stored in your profile, not a hiring guarantee.</p>
+</div>
+{% endblock %}

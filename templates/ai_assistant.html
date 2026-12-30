@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}AI Assistant | CampusMind AI{% endblock %}
+{% block content %}
+<div class="container-fluid page-wrap assistant-shell">
+  <div class="assistant-heading">
+    <div>
+      <div class="eyebrow">CAMPUSMIND / PERSONAL AI ASSISTANT</div>
+      <h1>A thinking partner for your next step.</h1>
+      <p class="muted">Grounded in your attendance, marks, assignments, skills, career goal, and study plan.</p>
+    </div>
+    <span class="prototype-badge">PRIVATE STUDENT CONTEXT</span>
+  </div>
+
+  <div class="assistant-layout">
+    <section class="assistant-window chat-window">
+      <div class="assistant-intro"><span class="brand-mark">✦</span><div><strong>CampusMind Coach</strong><p>Ask a question. I will use the records attached to {{ student.user.name.split(' ')[0] }}'s profile.</p></div></div>
+      <div class="chat-history" aria-live="polite">
+        {% if history %}
+          {% for item in history %}
+          <div class="chat-message user-message"><div class="message-label">YOU</div><p>{{ item.question }}</p></div>
+          <div class="chat-message assistant-message"><div class="message-label">CAMPUSMIND</div><p>{{ item.answer }}</p><small>{{ item.created_at.strftime('%b %d, %H:%M') }}</small></div>
+          {% endfor %}
+        {% else %}
+          <div class="chat-empty"><div class="empty-plan-icon">✦</div><h3>Start with your real signals.</h3><p class="muted">Try one of the questions on the right, or ask your own.</p></div>
+        {% endif %}
+      </div>
+      <form method="post" class="chat-input-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <textarea name="question" rows="2" placeholder="Ask about your marks, assignments, skills, or plan..." required></textarea>
+        <button class="btn btn-dark" type="submit">Send question <span>→</span></button>
+      </form>
+    </section>
+
+    <aside class="assistant-sidebar">
+      <section class="surface prompt-panel">
+        <div class="eyebrow">TRY ASKING</div>
+        <h3>Questions for your context</h3>
+        <button class="prompt-chip" type="button" data-prompt="Why is my risk score high?">Why is my risk score high?</button>
+        <button class="prompt-chip" type="button" data-prompt="What should I study today?">What should I study today?</button>
+        <button class="prompt-chip" type="button" data-prompt="Which subject needs my attention?">Which subject needs my attention?</button>
+        <button class="prompt-chip" type="button" data-prompt="Create a Java revision plan.">Create a Java revision plan.</button>
+        <button class="prompt-chip" type="button" data-prompt="What skills am I missing for Data Science?">What skills am I missing for Data Science?</button>
+      </section>
+      <section class="surface context-panel">
+        <div class="eyebrow">AVAILABLE CONTEXT</div>
+        <ul><li>{{ student.attendances|length }} attendance records</li><li>{{ student.marks|length }} mark records</li><li>{{ student.assignments|length }} assignments</li><li>{{ student.skill_list|length }} tracked skills</li><li>Career goal: {{ student.career_goal }}</li><li>{{ student.study_plan_tasks|length }} study-plan tasks</li></ul>
+        <small>API credentials stay on the Flask server and are never sent to this page.</small>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.querySelectorAll('[data-prompt]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const input = document.querySelector('.chat-input-form textarea');
+      input.value = button.dataset.prompt;
+      input.focus();
+    });
+  });
+</script>
+{% endblock %}

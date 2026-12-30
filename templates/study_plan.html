@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Study Plan | CampusMind AI{% endblock %}
+{% block content %}
+<div class="container-fluid page-wrap study-plan-shell">
+  <div class="study-plan-heading">
+    <div>
+      <div class="eyebrow">PERSONALIZED PLANNER / {{ student.career_goal }}</div>
+      <h1>A week with a little more shape.</h1>
+      <p class="muted">Subject-specific ideas based on your marks, attendance, pending work, and career goal.</p>
+    </div>
+    <form method="post" action="{{ url_for('study_plan') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-dark" type="submit">Generate My 7-Day Plan <span>↗</span></button></form>
+  </div>
+
+  <section class="planner-context surface">
+    <div><span class="eyebrow">PLAN INPUTS</span><strong>{{ student.department.name }} · Year {{ student.year }} · Section {{ student.section }}</strong></div>
+    <div><small>Attendance</small><b>{{ student.attendance|round|int }}%</b></div>
+    <div><small>Average marks</small><b>{{ student.average_grade|round|int }}%</b></div>
+    <div><small>Pending assignments</small><b>{{ student.assignments|selectattr('status', 'ne', 'submitted')|list|length }}</b></div>
+    <div><small>Career goal</small><b>{{ student.career_goal }}</b></div>
+  </section>
+
+  {% if total_tasks %}
+  <section class="study-progress surface">
+    <div><div class="eyebrow">THIS WEEK</div><h3>Study Progress</h3></div>
+    <strong id="study-progress-count">{{ completed_tasks }} / {{ total_tasks }}</strong>
+    <div class="study-progress-bar"><i id="study-progress-fill" style="width: {{ (completed_tasks / total_tasks * 100)|round|int }}%"></i></div>
+    <span>Completed Tasks / Total Tasks</span>
+  </section>
+
+  <div class="subject-plan-grid">
+    {% for subject, subject_tasks in tasks|groupby('subject') %}
+    <section class="subject-plan-panel surface">
+      <div class="subject-plan-heading"><div><div class="eyebrow">SUBJECT FOCUS</div><h2>{{ subject }}</h2></div><span>{{ subject_tasks|length }} idea{% if subject_tasks|length != 1 %}s{% endif %}</span></div>
+      <div class="personal-plan-list">
+      {% for task in subject_tasks %}
+      <article class="personal-plan-task{% if task.is_completed %} completed{% endif %}" data-task-card>
+      <div class="task-day"><span>{{ task.day_label }}</span><small>{{ task.duration_minutes }} min</small></div>
+      <div class="task-details"><div class="task-subject">{{ task.subject }}</div><h3>{{ task.topic }}</h3><p><strong>Why:</strong> {{ task.reason }}</p></div>
+      <span class="priority priority-{{ task.priority|lower }}">{{ task.priority }}</span>
+      <label class="task-check"><input type="checkbox" data-task-url="{{ url_for('complete_study_plan_task', task_id=task.id) }}" {% if task.is_completed %}checked{% endif %} aria-label="Mark {{ task.topic }} completed"><span></span></label>
+      </article>
+      {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+  {% else %}
+  <section class="surface plan-empty">
+    <div class="empty-plan-icon">✦</div>
+    <h2>Your plan starts here.</h2>
+    <p class="muted">Generate a seven-day plan from your current academic signals. Every task will include a subject, topic, time limit, priority, and reason.</p>
+    <form method="post" action="{{ url_for('study_plan') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-teal" type="submit">Generate My 7-Day Plan <span>→</span></button></form>
+  </section>
+  {% endif %}
+
+  <p class="prototype-note">Plans are suggestions based on the current records in your student profile. Adjust the timing when your real week requires it.</p>
+</div>
+{% endblock %}

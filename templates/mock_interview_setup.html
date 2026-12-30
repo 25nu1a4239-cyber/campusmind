@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}AI Mock Interview | CampusMind AI{% endblock %}
+{% block content %}
+<div class="container-fluid page-wrap interview-shell">
+  <div class="interview-heading"><div><div class="eyebrow">CAMPUSMIND / CAREER PRACTICE</div><h1>🎤 AI Mock Interview</h1><p class="muted">Practice one answer at a time using only the career and academic details stored in your profile.</p></div><a class="btn btn-outline-dark" href="{{ url_for('mock_interview_history') }}">View history</a></div>
+  <div class="interview-layout">
+    <section class="surface interview-setup-panel">
+      <div class="eyebrow">SETUP</div><h2>Choose your interview</h2>
+      <form method="post" class="interview-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="start">
+        <label>Target role<select name="target_role" id="target-role" required>{% for role in roles %}<option value="{{ role }}" {% if role == student.career_goal %}selected{% endif %}>{{ role }}</option>{% endfor %}</select></label>
+        <label id="custom-role-wrap" hidden>Custom role<input name="custom_role" maxlength="160" placeholder="Enter a role"></label>
+        <label>Interview type<select name="interview_type">{% for value in interview_types %}<option>{{ value }}</option>{% endfor %}</select></label>
+        <label>Difficulty<select name="difficulty">{% for value in difficulties %}<option>{{ value }}</option>{% endfor %}</select></label>
+        <label>Mode<select name="mode"><option value="PRACTICE">🎓 Practice mode · feedback after answers</option><option value="REALISTIC">🔥 Realistic mode · feedback at the end</option><option value="RAPID_FIRE">⚡ Rapid fire · concise answers</option></select></label>
+        <label>Number of questions<select name="number_questions" id="question-count">{% for value in question_counts %}<option value="{{ value }}">{{ value }}</option>{% endfor %}<option value="Custom">Custom</option></select></label>
+        <label id="custom-count-wrap" hidden>Custom question count<input name="custom_questions" type="number" min="1" max="30" value="5"></label>
+        <label>Interview duration<select name="duration">{% for value in durations %}<option value="{{ value }}">{{ value }} minutes</option>{% endfor %}</select></label>
+        <label>Programming language<select name="programming_language">{% for value in languages %}<option>{{ value }}</option>{% endfor %}</select></label>
+        <label class="interview-check"><input type="checkbox" name="adaptive" checked> 🔥 AI adaptive question selection</label>
+        <button class="btn btn-teal w-100" type="submit">🎤 Start Mock Interview</button>
+      </form>
+    </section>
+    <aside class="interview-context">
+      <section class="surface"><div class="eyebrow">PROFILE CONTEXT</div><h3>{{ student.career_goal }}</h3><p class="muted">The interviewer can use these stored details:</p><div class="context-tags">{% for skill in student.skill_list %}<span>{{ skill }}</span>{% else %}<span>No stored skills</span>{% endfor %}</div><small>{{ student.marks|length }} academic records · {{ student.assignments|length }} applied work records</small></section>
+      <section class="surface interview-note"><strong>Grounded feedback</strong><p>Scores describe the answer content against visible criteria. They are practice signals, not judgments about intelligence, personality, or employability.</p></section>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script>
+const roleSelect=document.getElementById('target-role'), customRole=document.getElementById('custom-role-wrap');
+const countSelect=document.getElementById('question-count'), customCount=document.getElementById('custom-count-wrap');
+function toggleInterviewFields(){customRole.hidden=roleSelect.value!=='Custom Role';customCount.hidden=countSelect.value!=='Custom';}
+roleSelect.addEventListener('change',toggleInterviewFields);countSelect.addEventListener('change',toggleInterviewFields);toggleInterviewFields();
+</script>{% endblock %}

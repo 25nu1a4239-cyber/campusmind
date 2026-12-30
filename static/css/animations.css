@@ -1,0 +1,865 @@
+:root {
+  --ink: #0f172a;
+  --muted: #64748b;
+  --paper: #f8fafc;
+  --white: #fff;
+  --teal: #0d9488;
+  --coral: #ef4444;
+  --gold: #f59e0b;
+  --line: #e2e8f0;
+  --primary: #4f46e5;
+  --ai: #7c3aed;
+  --analytics: #2563eb;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --risk: #ef4444;
+  --career: #06b6d4;
+  --admin: linear-gradient(135deg, #4338ca, #4f46e5);
+  --faculty: linear-gradient(135deg, #0f766e, #0d9488);
+  --student: linear-gradient(135deg, #1d4ed8, #2563eb);
+  --shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+  --campus-font-ui: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --campus-font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  --campus-anim-fast: 220ms;
+  --campus-anim-base: 420ms;
+  --campus-anim-slow: 620ms;
+  --campus-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --campus-shadow-soft: 0 12px 24px rgba(15, 23, 42, 0.08);
+  --campus-shadow-strong: 0 18px 32px rgba(15, 23, 42, 0.12);
+}
+
+body,
+:where(body *:not(svg):not(svg *)) {
+  font-family: var(--campus-font-ui) !important;
+}
+
+body {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.eyebrow,
+.message-label,
+.prototype-badge {
+  font-family: var(--campus-font-display) !important;
+  letter-spacing: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  line-height: 1.2;
+}
+
+h1 { font-size: 36px !important; font-weight: 700; }
+h2 { font-size: 28px !important; font-weight: 700; }
+h3 { font-size: 20px !important; font-weight: 600; }
+
+.login-title {
+  font-size: 42px !important;
+  letter-spacing: 0;
+}
+
+.eyebrow,
+.message-label,
+.prototype-badge {
+  font-weight: 600;
+}
+
+.brand { letter-spacing: 0; }
+h4, h5, h6 { font-weight: 600; }
+.nav-link { font-weight: 500; }
+.btn, button { font-weight: 600; }
+
+.app-nav { background-color: var(--paper); border-color: var(--line); }
+.navbar .nav-link:hover,
+.navbar .nav-link.active,
+.navbar .nav-link[aria-current="page"] {
+  color: var(--primary);
+  background: rgba(79, 70, 229, 0.07);
+}
+
+.navbar .nav-link {
+  border-radius: 999px;
+  transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.navbar .nav-link.active,
+.navbar .nav-link[aria-current="page"] {
+  color: #3730a3;
+  background: rgba(79, 70, 229, 0.1);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 rgba(79, 70, 229, 0.72);
+}
+
+@media (max-width: 991.98px) {
+  .app-nav .navbar-nav .nav-link.active,
+  .app-nav .navbar-nav .nav-link[aria-current="page"] {
+    border-radius: 6px;
+    box-shadow: inset 3px 0 0 var(--primary);
+  }
+}
+
+.btn-dark,
+.btn-primary,
+.btn-teal {
+  color: #fff !important;
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+}
+
+.btn-dark:hover,
+.btn-primary:hover,
+.btn-teal:hover {
+  color: #fff !important;
+  background: #4338ca !important;
+  border-color: #4338ca !important;
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.18);
+}
+
+.btn-outline-dark {
+  color: var(--primary);
+  border-color: #c7d2fe;
+}
+
+.btn-outline-dark:hover {
+  color: #fff;
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.btn:focus-visible,
+.nav-link:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible {
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14);
+}
+
+.surface,
+.card,
+.metric-card,
+.analytics-card,
+.library-card,
+.notification-card {
+  border-color: var(--line);
+  background-color: var(--white);
+}
+
+.dashboard-metric:nth-child(1) { border-top: 3px solid var(--success); }
+.dashboard-metric:nth-child(2) { border-top: 3px solid var(--analytics); }
+.dashboard-metric:nth-child(3) { border-top: 3px solid var(--risk); }
+.dashboard-metric:nth-child(4) { border-top: 3px solid var(--career); }
+.dashboard-metric:nth-child(1) .metric-icon { color: #047857; background: #d1fae5; }
+.dashboard-metric:nth-child(2) .metric-icon { color: #1d4ed8; background: #dbeafe; }
+.dashboard-metric:nth-child(3) .metric-icon { color: #dc2626; background: #fee2e2; }
+.dashboard-metric:nth-child(4) .metric-icon { color: #0e7490; background: #cffafe; }
+.dashboard-metric:nth-child(1) .metric-bar i { background: var(--success); }
+.dashboard-metric:nth-child(2) .metric-bar i { background: var(--analytics); }
+.dashboard-metric:nth-child(3) .metric-bar i { background: var(--risk); }
+.dashboard-metric:nth-child(4) .metric-bar i { background: var(--career); }
+.dashboard-metric:nth-child(1):hover { box-shadow: 0 12px 24px rgba(16, 185, 129, 0.12); }
+.dashboard-metric:nth-child(2):hover { box-shadow: 0 12px 24px rgba(37, 99, 235, 0.12); }
+.dashboard-metric:nth-child(3):hover { box-shadow: 0 12px 24px rgba(239, 68, 68, 0.1); }
+.dashboard-metric:nth-child(4):hover { box-shadow: 0 12px 24px rgba(6, 182, 212, 0.12); }
+
+.admin-metric { border-top: 3px solid var(--analytics); }
+.faculty-metric { border-top: 3px solid var(--primary); }
+.faculty-metric.risk-low { border-top-color: var(--success); }
+.faculty-metric.risk-medium { border-top-color: var(--warning); }
+.faculty-metric.risk-high { border-top-color: var(--risk); }
+.pulse-metric-card.teal { border-top-color: var(--analytics); }
+.pulse-metric-card.gold { border-top-color: var(--success); }
+.pulse-metric-card.rose { border-top-color: var(--career); }
+.pulse-metric-card.coral { border-top-color: var(--risk); }
+.pulse-metric-card.blue { border-top-color: var(--warning); }
+.pulse-card { border: 1px solid var(--line); border-radius: 8px; background: var(--white); box-shadow: var(--shadow); }
+.pulse-card.coral { border-top: 3px solid var(--success); }
+.pulse-card.teal { border-top: 3px solid var(--analytics); }
+.pulse-card.gold { border-top: 3px solid var(--warning); }
+.pulse-card.coral strong { color: #047857; }
+.pulse-card.teal strong { color: var(--analytics); }
+.pulse-card.gold strong { color: #b45309; }
+
+.risk-number-high,
+.risk-high,
+.pill-high,
+.severity-high,
+.severity-critical,
+.text-danger { color: var(--risk) !important; }
+.risk-number-medium,
+.risk-medium,
+.pill-watch,
+.pill-warning,
+.text-warning { color: #b45309 !important; }
+.risk-number-low,
+.risk-low,
+.pill-low,
+.pill-success,
+.text-success { color: #047857 !important; }
+.bg-success { background-color: var(--success) !important; }
+.bg-warning { background-color: var(--warning) !important; }
+.bg-danger { background-color: var(--risk) !important; }
+.bg-primary { background-color: var(--primary) !important; }
+.bg-info { background-color: var(--career) !important; }
+.text-primary { color: var(--primary) !important; }
+.text-info { color: #0891b2 !important; }
+.btn-success { color: #fff; background: var(--success); border-color: var(--success); }
+.btn-warning { color: #422006; background: var(--warning); border-color: var(--warning); }
+.btn-danger { color: #fff; background: var(--risk); border-color: var(--risk); }
+.btn-info { color: #fff; background: var(--career); border-color: var(--career); }
+.btn-outline-primary { color: var(--primary); border-color: var(--primary); }
+.btn-outline-primary:hover { color: #fff; background: var(--primary); border-color: var(--primary); }
+.btn#ai-explain-button,
+.btn#campus-insight-button,
+.btn#pulse-insight-button,
+.btn#faculty-insight-button,
+.btn#generate-feedback,
+.btn#generate-paper,
+.btn#recommend {
+  color: #fff !important;
+  background: linear-gradient(120deg, var(--ai), var(--primary)) !important;
+  border-color: var(--ai) !important;
+}
+.btn#ai-explain-button:hover,
+.btn#campus-insight-button:hover,
+.btn#pulse-insight-button:hover,
+.btn#faculty-insight-button:hover,
+.btn#generate-feedback:hover,
+.btn#generate-paper:hover,
+.btn#recommend:hover {
+  color: #fff !important;
+  box-shadow: 0 8px 18px rgba(124, 58, 237, 0.16);
+}
+.alert-success { color: #047857; background: #d1fae5; border-color: #a7f3d0; }
+.alert-warning { color: #92400e; background: #fef3c7; border-color: #fde68a; }
+.alert-danger { color: #b91c1c; background: #fee2e2; border-color: #fecaca; }
+.warning-alert { border-left-color: var(--warning); }
+.warning-alert.severity-critical,
+.warning-alert.severity-high,
+.command-insight.severity-high { border-left-color: var(--risk); }
+.warning-summary.high,
+.warning-summary.critical { border-top-color: var(--risk); }
+.warning-summary.resolved { border-top-color: var(--success); }
+.warning-alert.severity-informational,
+.command-insight.severity-low { border-left-color: var(--success); }
+.pill-low { color: #047857; background: #d1fae5; }
+.pill-watch,
+.pill-warning { color: #b45309; background: #fef3c7; }
+.pill-high,
+.pill-danger { color: #b91c1c; background: #fee2e2; }
+.workload-balanced,
+.trend-improving { color: #047857; }
+.workload-moderate { color: #b45309; }
+.trend-stable { color: var(--muted); }
+.workload-high,
+.workload-very-high,
+.trend-declining { color: #b91c1c; }
+.workload-balanced { background: #d1fae5; }
+.workload-moderate { background: #fef3c7; }
+.workload-high,
+.workload-very-high { background: #fee2e2; }
+.assignment-date { color: #b45309; background: #fef3c7; }
+.task-low { background: var(--success); }
+.task-medium { background: var(--warning); }
+.task-high { background: var(--risk); }
+.priority-high { color: #b91c1c; background: #fee2e2; }
+.priority-medium { color: #b45309; background: #fef3c7; }
+.priority-low { color: #047857; background: #d1fae5; }
+.quality-good { color: #047857; }
+.quality-review { color: #b45309; }
+.brand-mark { color: var(--primary); }
+.demo-badge { color: #b45309; background: #fffbeb; border-color: var(--warning); }
+.demo-badge::before { color: var(--warning); }
+
+.career-twin-hero,
+.readiness-score,
+.career-skill-panel { border-color: rgba(6, 182, 212, 0.35); }
+.career-twin-hero { border-top-color: var(--career); }
+.readiness-score strong,
+.skill-status b { color: #0e7490; }
+.learning-subject { border-left-color: var(--teal); }
+.learning-subject.priority-high { border-left-color: var(--risk); }
+.learning-subject.priority-medium { border-left-color: var(--warning); }
+.learning-bar i,
+.study-progress-bar i { background-color: var(--teal); }
+
+.ai-explanation-panel,
+.campus-insight-panel,
+.pulse-insight-panel,
+.faculty-insight-panel,
+.ai-plan,
+.ai-mark,
+.ai-badge {
+  border-color: rgba(124, 58, 237, 0.24);
+}
+
+.ai-explanation-panel,
+.campus-insight-panel,
+.pulse-insight-panel,
+.faculty-insight-panel {
+  border-left-color: var(--ai);
+  background-image: linear-gradient(135deg, rgba(124, 58, 237, 0.035), transparent 58%);
+}
+
+.ai-mark,
+.ai-badge {
+  color: var(--ai);
+  background: rgba(124, 58, 237, 0.08);
+}
+
+.ai-explanation-panel:hover,
+.campus-insight-panel:hover,
+.pulse-insight-panel:hover,
+.faculty-insight-panel:hover {
+  box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.06), 0 12px 28px rgba(124, 58, 237, 0.08);
+}
+
+.table thead th { color: var(--ink); background-color: #f1f5f9; }
+.table tbody tr:hover { background: rgba(37, 99, 235, 0.04); }
+
+.animated-number,
+[data-target],
+.dashboard-metric strong,
+.admin-metric strong,
+.faculty-metric strong,
+.pulse-metric-card strong,
+.warning-summary strong,
+.command-metric strong,
+.command-score,
+.workload-stat strong,
+.workload-breakdown strong,
+.health-score strong,
+.readiness-score strong,
+.big-number,
+.study-progress > strong,
+.metric-card strong,
+.pulse-card strong,
+.score-value,
+.kpi-value,
+.stat-value,
+.metric-value,
+.report-hero strong,
+.intervention-summary-grid strong,
+.report-score-grid b,
+.evaluator-summary-stats strong {
+  font-family: var(--campus-font-ui) !important;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+
+p { line-height: 1.6; }
+
+@media (max-width: 768px) {
+  h1 { font-size: 32px !important; }
+  h2 { font-size: 26px !important; }
+  h3 { font-size: 19px !important; }
+  .login-title { font-size: 36px !important; }
+}
+
+@media (max-width: 480px) {
+  h1 { font-size: 29px !important; }
+  h2 { font-size: 24px !important; }
+  h3 { font-size: 18px !important; }
+  .login-title { font-size: 31px !important; }
+}
+
+.app-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background: var(--paper);
+  box-shadow: 0 2px 8px rgba(23, 37, 44, 0.08);
+}
+
+html {
+  scroll-padding-top: 80px;
+}
+
+@keyframes campusFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes campusFloatIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes campusPulseDot {
+  0%, 100% { opacity: 0.4; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+main,
+.page-wrap,
+.dashboard-shell,
+.admin-shell,
+.faculty-shell,
+.campus-pulse-shell,
+.career-twin-shell,
+.assistant-shell,
+.study-plan-shell,
+.warning-shell,
+.what-if-shell,
+.intervention-shell,
+.command-center-shell,
+.paper-shell,
+.evaluator-shell,
+.timetable-shell,
+.profile-shell,
+.feedback-shell,
+.login-page-wrap {
+  animation: campusFadeIn 0.45s var(--campus-ease) both;
+}
+
+.animate-fade-up,
+.animate-card,
+.animate-chart,
+.surface,
+.panel,
+.card,
+.metric-card,
+.pulse-card,
+.activity-row,
+.recommendation,
+.history-row,
+.weekly-row,
+.risk-factor,
+.score-distribution > div,
+.warning-alert,
+.class-card,
+.profile-stat,
+.live-stat,
+.evaluator-assignment-row,
+.report-score-grid > div,
+.metric-grid > *,
+.dashboard-metric,
+.admin-metric,
+.faculty-metric,
+.pulse-metric-card,
+.warning-summary,
+.command-metric,
+.workload-stat,
+.intervention-summary-grid > *,
+.state-card > div,
+.career-skill-panel,
+.score-components > div,
+.prompt-panel,
+.feedback-snapshot-grid > div,
+.personal-plan-task,
+.question-card,
+.chat-message,
+.assignment-card,
+.notification-card,
+.feature-card,
+.library-card,
+.analytics-card,
+.timetable-panel,
+.table-responsive,
+.modal-content,
+.alert,
+.list-group-item,
+.recommendation-box,
+.context-panel,
+.instruction-card,
+.report-panel,
+.roadmap-card {
+  opacity: 0;
+  transform: translateY(16px) scale(0.985);
+  transition: opacity 0.52s var(--campus-ease), transform 0.52s var(--campus-ease), box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease, translate 0.25s ease;
+}
+
+.evaluator-list,
+.evaluator-assignment-row {
+  opacity: 1;
+  transform: none;
+}
+
+.animate-fade-up.is-visible,
+.animate-card.is-visible,
+.animate-chart.is-visible,
+.surface.is-visible,
+.panel.is-visible,
+.card.is-visible,
+.metric-card.is-visible,
+.pulse-card.is-visible,
+.activity-row.is-visible,
+.recommendation.is-visible,
+.history-row.is-visible,
+.weekly-row.is-visible,
+.risk-factor.is-visible,
+.score-distribution > div.is-visible,
+.warning-alert.is-visible,
+.class-card.is-visible,
+.profile-stat.is-visible,
+.live-stat.is-visible,
+.evaluator-assignment-row.is-visible,
+.report-score-grid > div.is-visible,
+.metric-grid > *.is-visible,
+.dashboard-metric.is-visible,
+.admin-metric.is-visible,
+.faculty-metric.is-visible,
+.pulse-metric-card.is-visible,
+.warning-summary.is-visible,
+.command-metric.is-visible,
+.workload-stat.is-visible,
+.intervention-summary-grid > *.is-visible,
+.state-card > div.is-visible,
+.career-skill-panel.is-visible,
+.score-components > div.is-visible,
+.prompt-panel.is-visible,
+.feedback-snapshot-grid > div.is-visible,
+.personal-plan-task.is-visible,
+.question-card.is-visible,
+.chat-message.is-visible,
+.assignment-card.is-visible,
+.notification-card.is-visible,
+.feature-card.is-visible,
+.library-card.is-visible,
+.analytics-card.is-visible,
+.timetable-panel.is-visible,
+.table-responsive.is-visible,
+.modal-content.is-visible,
+.alert.is-visible,
+.list-group-item.is-visible,
+.recommendation-box.is-visible,
+.context-panel.is-visible,
+.instruction-card.is-visible,
+.report-panel.is-visible,
+.roadmap-card.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.animate-chart {
+  opacity: 0;
+  transform: translateY(12px) scale(0.99);
+  transition: opacity 0.7s var(--campus-ease), transform 0.7s var(--campus-ease);
+}
+
+.sql-status-dot,
+.ai-dot,
+.loading-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+  animation: campusPulseDot 1.2s ease-in-out infinite;
+}
+
+.sql-status-dot:nth-child(2),
+.ai-dot:nth-child(2),
+.loading-dot:nth-child(2) { animation-delay: 0.15s; }
+.sql-status-dot:nth-child(3),
+.ai-dot:nth-child(3),
+.loading-dot:nth-child(3) { animation-delay: 0.3s; }
+
+.nav-link,
+.btn,
+.card,
+.surface,
+.dashboard-metric,
+.admin-metric,
+.faculty-metric,
+.metric-card,
+.pulse-card,
+.profile-stat,
+.warning-alert,
+.pulse-metric-card,
+.warning-summary,
+.command-metric,
+.personal-plan-task,
+.question-card,
+.intervention-summary-grid > *,
+.feature-card,
+.library-card,
+.analytics-card,
+.notification-card,
+.assignment-card,
+.table tbody tr,
+.activity-row,
+.recommendation,
+.history-row,
+.weekly-row,
+.risk-factor,
+.evaluator-assignment-row,
+.navbar .nav-link,
+.profile-menu-panel a,
+.login-card,
+.prompt-chip,
+.filter-button,
+.timetable-table td,
+.class-card,
+.schedule-row,
+.action-chip {
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease, color 0.22s ease;
+}
+
+.nav-link:hover,
+.btn:hover,
+.card:hover,
+.surface:hover,
+.panel:hover,
+.metric-card:hover,
+.pulse-card:hover,
+.profile-stat:hover,
+.warning-alert:hover,
+.ai-explanation-panel:hover,
+.campus-insight-panel:hover,
+.pulse-insight-panel:hover,
+.faculty-insight-panel:hover,
+.dashboard-metric:hover,
+.admin-metric:hover,
+.faculty-metric:hover,
+.pulse-metric-card:hover,
+.warning-summary:hover,
+.command-metric:hover,
+.personal-plan-task:hover,
+.question-card:hover,
+.intervention-summary-grid > *:hover,
+.feature-card:hover,
+.library-card:hover,
+.analytics-card:hover,
+.notification-card:hover,
+.assignment-card:hover,
+.profile-menu-panel a:hover,
+.prompt-chip:hover,
+.schedule-row:hover,
+.class-card:hover,
+.action-chip:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--campus-shadow-soft);
+}
+
+.btn:active,
+.nav-link:active {
+  transform: translateY(-1px) scale(0.995);
+}
+
+.btn:focus-visible,
+.nav-link:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible {
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.14);
+  outline: none;
+}
+
+.btn.is-loading,
+button.is-loading,
+input.is-loading {
+  position: relative;
+  pointer-events: none;
+}
+
+.btn.is-loading::after,
+button.is-loading::after,
+input.is-loading::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  display: inline-block;
+  margin-left: 10px;
+  vertical-align: middle;
+  animation: campusSpin 0.7s linear infinite;
+}
+
+@keyframes campusSpin {
+  to { transform: rotate(360deg); }
+}
+
+.metric-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 5px;
+  transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.study-progress-bar i,
+.weekly-track i,
+.learning-bar i,
+.interview-progress i,
+.bar i,
+.risk-factor i,
+.progress .progress-bar,
+.score-distribution i > b {
+  transition: width 1.1s var(--campus-ease);
+}
+
+.ai-explanation-panel,
+.campus-insight-panel,
+.pulse-insight-panel,
+.faculty-insight-panel {
+  transition: transform 0.22s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.ai-explanation-panel:hover,
+.campus-insight-panel:hover,
+.pulse-insight-panel:hover,
+.faculty-insight-panel:hover {
+  box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.06), 0 12px 28px rgba(124, 58, 237, 0.08);
+}
+
+.toast-stack {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  gap: 10px;
+  z-index: 2000;
+}
+
+.toast-item {
+  min-width: min(320px, calc(100vw - 32px));
+  background: rgba(23, 37, 44, 0.97);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 12px 16px;
+  box-shadow: var(--campus-shadow-strong);
+  transform: translateX(22px);
+  opacity: 0;
+  animation: campusToastIn 0.38s var(--campus-ease) forwards;
+}
+
+.toast-item.success {
+  background: rgba(32, 117, 90, 0.97);
+}
+
+.toast-item.error {
+  background: rgba(156, 54, 29, 0.97);
+}
+
+@keyframes campusToastIn {
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes campusToastOut {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+.toast-item.is-closing {
+  animation: campusToastOut 0.28s var(--campus-ease) forwards;
+}
+
+.table tbody tr {
+  transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+
+.table tbody tr:hover {
+  background: rgba(37, 99, 235, 0.04);
+}
+
+.shadow-soft {
+  box-shadow: var(--campus-shadow-soft);
+}
+
+@media (max-width: 768px) {
+  .toast-stack { right: 12px; bottom: 12px; }
+  .toast-item { min-width: min(280px, calc(100vw - 24px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-fade-up,
+  .animate-card,
+  .animate-chart,
+  .surface,
+  .panel,
+  .card,
+  .metric-card,
+  .pulse-card,
+  .activity-row,
+  .recommendation,
+  .history-row,
+  .weekly-row,
+  .risk-factor,
+  .score-distribution > div,
+  .warning-alert,
+  .class-card,
+  .profile-stat,
+  .live-stat,
+  .evaluator-assignment-row,
+  .report-score-grid > div,
+  .dashboard-metric,
+  .admin-metric,
+  .faculty-metric,
+  .pulse-metric-card,
+  .warning-summary,
+  .command-metric,
+  .workload-stat,
+  .intervention-summary-grid > *,
+  .state-card > div,
+  .career-skill-panel,
+  .score-components > div,
+  .prompt-panel,
+  .feedback-snapshot-grid > div,
+  .personal-plan-task,
+  .question-card,
+  .chat-message,
+  .assignment-card,
+  .notification-card,
+  .feature-card,
+  .library-card,
+  .analytics-card,
+  .timetable-panel,
+  .table-responsive,
+  .modal-content,
+  .alert,
+  .list-group-item,
+  .recommendation-box,
+  .context-panel,
+  .instruction-card,
+  .report-panel,
+  .roadmap-card {
+    opacity: 1;
+    transform: none;
+  }
+}

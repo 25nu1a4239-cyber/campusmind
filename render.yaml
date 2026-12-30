@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: campusmindecap
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT app:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEMO_MODE
+        value: "true"
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: campusmindecap-db
+          property: connectionString
+
+databases:
+  - name: campusmindecap-db
+    plan: free

@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Knowledge Check | CampusMind AI{% endblock %}
+{% block content %}
+<div class="container page-wrap learning-assessment-shell"><a class="text-link" href="{{ url_for('learning_path', path_id=path.id) }}">← Back to learning path</a><section class="surface learning-assessment"><div class="eyebrow">📝 KNOWLEDGE CHECK / {{ path.subject.name }}</div><h1>Mini Assessment</h1><p class="muted">These are original practice questions for your selected learning area. Your result is stored against your own learning path.</p><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% for item in questions %}<fieldset class="assessment-question"><legend><span>{{ loop.index }} · {{ item.difficulty }}</span>{{ item.question }}</legend>{% for option in item.options %}<label><input type="radio" name="{{ item.id }}" value="{{ loop.index0 }}" required> {{ option }}</label>{% endfor %}</fieldset>{% endfor %}<button class="btn btn-teal" type="submit">Submit Knowledge Check</button></form></section></div>
+{% endblock %}

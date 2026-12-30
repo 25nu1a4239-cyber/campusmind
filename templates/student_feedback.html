@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Faculty Feedback | CampusMindECAP{% endblock %}
+{% block content %}
+<div class="container page-wrap narrow feedback-student-shell"><div class="eyebrow">STUDENT SUCCESS / FACULTY FEEDBACK</div><h1>Faculty feedback</h1><p class="muted">Feedback finalized by your faculty for your academic progress.</p>{% for item in feedback %}<article class="surface student-feedback-card"><div class="panel-heading"><div><div class="eyebrow">{{ item.feedback_type }}{% if item.subject %} · {{ item.subject.name }}{% endif %}</div><h3>{{ item.faculty.user.name }}</h3></div><span class="pill pill-low">FINALIZED</span></div><p class="feedback-date">{{ item.updated_at.strftime('%b %d, %Y') }}</p><p>{{ item.feedback_text }}</p>{% if item.recommendations %}<div class="eyebrow">RECOMMENDED ACTION</div><p class="muted">{{ item.recommendations.replace('\n', ' ') }}</p>{% endif %}</article>{% else %}<section class="surface"><h3>No finalized feedback yet.</h3><p class="muted">Your faculty feedback will appear here after faculty review and finalization.</p></section>{% endfor %}</div>
+{% endblock %}

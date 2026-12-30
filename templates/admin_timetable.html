@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Manage Time Table | CampusMind AI{% endblock %}
+{% block content %}
+<div class="container-fluid page-wrap timetable-shell">
+  <div class="timetable-heading"><div><div class="eyebrow">ADMIN / LIBRARY / TIME TABLE</div><h1>Manage the class schedule.</h1><p class="muted">Create, edit, and remove class entries. Lunch is fixed from 12:20 PM to 1:10 PM.</p></div><div class="timetable-actions"><form method="post" action="{{ url_for('generate_timetable') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-teal" type="submit">Generate complete timetable</button></form><a class="btn btn-outline-dark" href="{{ url_for('admin_dashboard') }}">Back to dashboard</a></div></div>
+  <section class="surface timetable-filter-panel">
+    <form method="get" class="faculty-filters">
+      <label>Branch<select name="branch"><option value="">All branches</option>{% for branch in branches %}<option value="{{ branch }}" {% if selected.branch == branch %}selected{% endif %}>{{ branch }}</option>{% endfor %}</select></label>
+      <label>Section<select name="section"><option value="">All sections</option>{% for section in sections %}<option value="{{ section }}" {% if selected.section == section %}selected{% endif %}>{{ section }}</option>{% endfor %}</select></label>
+      <label>Day<select name="day"><option value="">All days</option>{% for day in days %}<option value="{{ day }}" {% if selected.day == day %}selected{% endif %}>{{ day }}</option>{% endfor %}</select></label>
+      <label>Faculty<select name="faculty"><option value="">All faculty</option>{% for faculty in faculties %}<option value="{{ faculty.id }}" {% if selected.faculty == faculty.id %}selected{% endif %}>{{ faculty.user.name }}</option>{% endfor %}</select></label>
+      <label>Subject<select name="subject"><option value="">All subjects</option>{% for subject in subjects %}<option value="{{ subject.id }}" {% if selected.subject == subject.id %}selected{% endif %}>{{ subject.code }} · {{ subject.name }}</option>{% endfor %}</select></label>
+      <label>Room<input name="room" value="{{ selected.room }}" placeholder="Search room"></label>
+      <button class="btn btn-dark" type="submit">Apply filters</button>
+      <a class="btn btn-outline-dark" href="{{ url_for('admin_timetable') }}">Clear</a>
+      <a class="btn btn-teal" href="{{ url_for('admin_timetable', view='grid', branch=selected.branch, section=selected.section, day=selected.day, faculty=selected.faculty, subject=selected.subject, room=selected.room) }}">Open weekly grid</a>
+    </form>
+  </section>
+  <div class="timetable-admin-layout">
+    <section class="surface timetable-form-panel">
+      <div class="eyebrow">{{ 'EDIT ENTRY' if editing else 'ADD TIMETABLE' }}</div><h2>{{ 'Update class' if editing else 'Add a class' }}</h2>
+      <form method="post" action="{{ url_for('save_timetable') }}" class="timetable-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="entry_id" value="{{ editing.id if editing else '' }}">
+        <label>Day<select name="day" required>{% for day in days %}<option value="{{ day }}" {% if editing and editing.day == day %}selected{% endif %}>{{ day }}</option>{% endfor %}</select></label>
+        <label>Time slot<select name="time_slot" required>{% for slot in class_slots %}<option value="{{ slot }}" {% if editing and editing.time_slot == slot %}selected{% endif %}>{{ time_labels[slot] }}</option>{% endfor %}</select></label>
+        <label>Branch<select name="branch" required>{% for branch in branches %}<option value="{{ branch }}" {% if editing and editing.branch == branch %}selected{% endif %}>{{ branch }}</option>{% endfor %}</select></label>
+        <label>Subject<select name="subject_id" id="timetable-subject" required><option value="">Select subject</option>{% for subject in subjects %}<option value="{{ subject.id }}" {% if editing and (editing.subject_id == subject.id or (not editing.subject_id and editing.subject == subject.name)) %}selected{% endif %}>{{ subject.code }} · {{ subject.name }}</option>{% endfor %}</select></label>
+        <label>Faculty<select name="faculty_id" required><option value="">Select faculty</option>{% for faculty in faculties %}<option value="{{ faculty.id }}" {% if editing and editing.faculty_id == faculty.id %}selected{% endif %}>{{ faculty.user.name }} ({{ faculty.employee_id }})</option>{% endfor %}</select><small>Faculty must be assigned to the selected subject.</small></label>
+        <label>Section<input name="section" maxlength="20" value="{{ editing.section if editing else '' }}" placeholder="CSE-A" required></label>
+        <label>Room/Lab<input name="room" maxlength="80" value="{{ editing.room if editing else '' }}" placeholder="Room 204" required></label>
+        <button class="btn btn-teal" type="submit">{{ 'Save Changes' if editing else '+ Add Timetable' }}</button>{% if editing %}<a class="btn btn-outline-dark" href="{{ url_for('admin_timetable') }}">Cancel</a>{% endif %}
+      </form>
+    </section>
+    <section class="surface timetable-list-panel"><div class="filter-heading"><div><div class="eyebrow">SCHEDULE ENTRIES</div><h2>Published classes</h2></div><span class="scope-badge">{{ entries|length }} entries</span></div><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Day / Time</th><th>Branch</th><th>Subject</th><th>Faculty</th><th>Section</th><th>Room/Lab</th><th></th></tr></thead><tbody>{% for entry in entries %}<tr><td><strong>{{ entry.day }}</strong><small>{{ time_labels[entry.time_slot] }}</small></td><td>{{ entry.branch }}</td><td>{{ entry.subject }}</td><td>{{ entry.faculty.user.name }}</td><td>{{ entry.section }}</td><td>{{ entry.room }}</td><td><div class="timetable-row-actions"><a class="text-link" href="{{ url_for('admin_timetable', edit=entry.id) }}">Edit</a><form method="post" action="{{ url_for('delete_timetable', entry_id=entry.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="text-link danger-link" type="submit">Delete</button></form></div></td></tr>{% else %}<tr><td colspan="7" class="empty-table">No timetable entries yet.</td></tr>{% endfor %}</tbody></table></div></section>
+  </div>
+</div>
+<script>
+  const subjectSelect = document.getElementById('timetable-subject');
+</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/learning-path.css') }}">{% endblock %}
+{% block title %}AI Learning Path | CampusMind AI{% endblock %}
+{% block content %}
+<div class="container-fluid page-wrap learning-shell">
+  <div class="learning-heading">
+    <div><div class="eyebrow">STUDENT / DATA → ANALYSIS → PRACTICE → REASSESS</div><h1>AI Weakness → Learning Path</h1><p class="muted">Turn your recorded academic evidence into the next practical learning steps.</p></div>
+    <form method="post"><input type="hidden" name="action" value="build"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-teal" type="submit">✨ Build My AI Learning Path</button></form>
+  </div>
+
+  <section class="learning-flow surface"><span>📊 DATA</span><b>→</b><span>🧠 AI ANALYSIS</span><b>→</b><span>🔍 PRIORITY AREA</span><b>→</b><span>🎯 LEARNING PATH</span><b>→</b><span>📝 PRACTICE</span><b>→</b><span>📈 REASSESS</span></section>
+
+  <section class="learning-note surface"><strong>How did AI create this path?</strong><p>Data analyzed: recorded subject marks, assessment sequence, scored assignments when available, and subject-level performance trends. Current analysis level: <b>{{ analysis.data_note }}</b></p></section>
+
+  <div class="learning-grid">
+    <main>
+      <section class="surface learning-panel"><div class="panel-heading"><div><div class="eyebrow">MY LEARNING ANALYSIS</div><h2>Performance overview</h2></div><span class="panel-tag">Actual records</span></div>
+        {% for item in analysis.subjects %}
+        <article class="learning-subject {% if item.priority == 'HIGH' %}priority-high{% elif item.priority == 'MEDIUM' %}priority-medium{% endif %}">
+          <div class="learning-subject-heading"><div><strong>{{ item.subject }}</strong><small>{{ item.code }} · {{ item.assessment_count }} recorded assessment(s)</small></div><span class="learning-priority">{% if item.priority == 'HIGH' %}🔴 High{% elif item.priority == 'MEDIUM' %}🟡 Medium{% elif item.priority == 'LOW' %}🟢 Low{% else %}Insufficient data{% endif %}</span></div>
+          {% if item.score is not none %}<div class="learning-score-row"><b>{{ item.score }}%</b><div class="learning-bar"><i style="width:{{ item.score }}%"></i></div></div>{% else %}<p class="muted">Insufficient data</p>{% endif %}
+          <div class="learning-meta"><span>Trend: <b>{{ item.trend.label }}</b>{% if item.trend.delta is not none %} ({{ '%+.1f'|format(item.trend.delta) }} points){% endif %}</span><span>{{ item.sources|join(' · ') }}</span></div>
+          {% if item.enough_data %}<p class="learning-reason"><strong>Why this priority?</strong> {{ item.reason }} {{ item.trend.detail }}</p>{% else %}<p class="learning-reason">Not labeled as a weakness because at least two assessments are required for a defensible trend.</p>{% endif %}
+        </article>
+        {% else %}<div class="learning-empty"><h3>Insufficient data</h3><p>No subject has enough recorded assessment history to identify a priority area.</p></div>{% endfor %}
+      </section>
+
+      {% if paths %}<section class="surface learning-panel"><div class="panel-heading"><div><div class="eyebrow">YOUR PRIORITIES</div><h2>What to learn first</h2></div><span class="panel-tag">Ranked from evidence</span></div><div class="priority-list">{% for path in paths %}<a class="priority-row {% if selected_path and path.id == selected_path.id %}selected{% endif %}" href="{{ url_for('learning_path', path_id=path.id) }}"><strong>{{ loop.index }}. {{ path.subject.name }}</strong><span>{{ path.priority }} · {{ path.baseline_score }}% baseline</span><small>{{ path.reason }}</small></a>{% endfor %}</div></section>{% endif %}
+    </main>
+
+    <aside>
+      {% if selected_path %}<section class="surface learning-panel"><div class="eyebrow">🎯 PERSONALIZED LEARNING PATH</div><h2>{{ selected_path.subject.name }}</h2><p class="muted">{{ selected_path.analysis_level }}</p><div class="learning-steps">{% for step in selected_path.steps %}<div class="learning-step"><div class="step-marker">{{ loop.index }}</div><div><strong>{{ step.title }}</strong><p>{{ step.description }}</p><select class="step-status" data-step-id="{{ step.id }}"><option value="NOT_STARTED" {% if step.status == 'NOT_STARTED' %}selected{% endif %}>☐ Not Started</option><option value="IN_PROGRESS" {% if step.status == 'IN_PROGRESS' %}selected{% endif %}>🟡 In Progress</option><option value="COMPLETED" {% if step.status == 'COMPLETED' %}selected{% endif %}>✅ Completed</option></select></div></div>{% endfor %}</div><a class="btn btn-dark w-100 mt-3" href="{{ url_for('learning_path_assessment', path_id=selected_path.id) }}">📝 Start Mini Assessment</a></section>
+      <section class="surface learning-panel"><div class="eyebrow">⏱️ TODAY'S STUDY PLAN</div><h3>Choose a realistic session</h3><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="daily_plan"><input type="hidden" name="path_id" value="{{ selected_path.id }}"><select class="form-select mb-2" name="minutes"><option value="30">30 minutes</option><option value="60" selected>1 hour</option><option value="120">2 hours</option><option value="180">3 hours</option></select><button class="btn btn-outline-dark w-100" type="submit">Generate Study Session</button></form>{% if daily_plan %}<div class="daily-plan">{% for block in daily_plan %}<div><b>{{ block.minutes }} min</b><span>{{ block.title }}<small>{{ block.detail }}</small></span></div>{% endfor %}</div>{% endif %}</section>
+      {% else %}<section class="surface learning-panel learning-empty"><div class="eyebrow">BUILD WHEN READY</div><h2>Your path is waiting</h2><p>Click the build button after your academic records are available. The system will not invent a weakness when the evidence is insufficient.</p></section>{% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script>const learningCsrf=document.querySelector('meta[name="csrf-token"]').content;document.querySelectorAll('.step-status').forEach((control)=>{control.addEventListener('change',async()=>{const response=await fetch(`/student/learning-path/steps/${control.dataset.stepId}`,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':learningCsrf},body:JSON.stringify({status:control.value})});if(!response.ok){control.value='NOT_STARTED';}});});</script>{% endblock %}

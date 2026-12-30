@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}CampusMindECAP | Login{% endblock %}
+{% block content %}
+<div class="login-page-wrap">
+  <div class="login-hero text-center">
+    <div class="eyebrow text-uppercase">AI-powered student intelligence</div>
+    <h1 class="login-title">CAMPUSMINDECAP</h1>
+    <p class="login-subtitle">AI-Powered Student Success &amp; Career Intelligence</p>
+    <div class="login-tagline">Predict • Explain • Recommend • Act</div>
+  </div>
+
+  <div class="login-grid">
+    <div class="login-card card-admin {% if active_login == 'admin' %}card-active{% endif %}">
+      <div class="login-card-header">
+        <span class="login-icon">👨‍💼</span>
+        <h2>ADMIN LOGIN</h2>
+      </div>
+      <form method="post" action="{{ url_for('admin_login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>Username</label>
+        <input type="email" name="username" autocomplete="username" placeholder="admin@campusmind.local" required>
+        <label>Password</label>
+        <input type="password" name="password" autocomplete="current-password" placeholder="••••••••" required>
+        <button type="submit" class="login-btn">ADMIN LOGIN</button>
+      </form>
+    </div>
+
+    <div class="login-card card-faculty {% if active_login == 'faculty' %}card-active{% endif %}">
+      <div class="login-card-header">
+        <span class="login-icon">👨‍🏫</span>
+        <h2>FACULTY LOGIN</h2>
+      </div>
+      <form method="post" action="{{ url_for('faculty_login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>Faculty ID or email</label>
+        <input type="text" name="username" autocomplete="username" placeholder="faculty1" required>
+        <label>Password</label>
+        <input type="password" name="password" autocomplete="current-password" placeholder="••••••••" required>
+        <button type="submit" class="login-btn">FACULTY LOGIN</button>
+      </form>
+    </div>
+
+    <div class="login-card card-student {% if active_login == 'student' %}card-active{% endif %}">
+      <div class="login-card-header">
+        <span class="login-icon">🎓</span>
+        <h2>STUDENT LOGIN</h2>
+      </div>
+      <form method="post" action="{{ url_for('student_login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>Roll Number</label>
+        <input type="text" name="roll_number" autocomplete="username" autocapitalize="characters" placeholder="25NU1A4201" required>
+        <label>Password</label>
+        <input type="password" name="password" autocomplete="current-password" placeholder="••••••••" required>
+        <button type="submit" class="login-btn">STUDENT LOGIN</button>
+      </form>
+    </div>
+  </div>
+
+  {% if demo_mode %}<details class="demo-collapsible">
+    <summary>Demo Accounts</summary>
+    <div class="demo-account-grid">
+      <div>
+        <strong>Student Demo</strong>
+        <p>Roll Number: <span>25NU1A4201</span></p>
+        <p>Password: <span>webcap</span></p>
+      </div>
+      <div>
+        <strong>Faculty Demo</strong>
+        <p>Username: <span>{{ demo_faculty.email if demo_faculty else 'faculty@campusmind.local' }}</span></p>
+        <p>Password: <span>{{ demo_faculty_password if demo_faculty_password else 'faculty123' }}</span></p>
+      </div>
+      <div>
+        <strong>Admin Demo</strong>
+        <p>Username: <span>{{ demo_admin.email if demo_admin else 'admin@campusmind.local' }}</span></p>
+        <p>Password: <span>{{ demo_admin_password if demo_admin_password else 'admin123' }}</span></p>
+      </div>
+    </div>
+  </details>{% endif %}
+
+  <div class="login-footer">CampusMindECAP • Hackathon Prototype • Demo Data</div>
+</div>
+{% endblock %}

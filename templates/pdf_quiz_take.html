@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Take PDF Quiz | CampusMind AI{% endblock %}
+{% block content %}
+<div class="container-fluid page-wrap evaluator-shell">
+  <div class="evaluator-heading"><div><div class="eyebrow">PDF QUIZ / {{ quiz.study_material.filename }}</div><h1>Answer your quiz</h1><p class="muted">{{ quiz.question_count }} questions · {{ quiz.difficulty }} · {{ quiz.question_type }}</p></div><div>{% if quiz.time_limit %}<strong id="quiz-timer" data-seconds="{{ quiz.time_limit * 60 }}"></strong>{% endif %} <a class="btn btn-outline-dark" href="{{ url_for('student_pdf_quiz') }}">New quiz</a></div></div>
+  <section class="surface">
+    <form method="post" id="pdf-quiz-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% for item in questions %}
+      <article class="pdf-question{% if not loop.first %} d-none{% endif %}" data-question="{{ loop.index0 }}">
+        <div class="eyebrow">QUESTION {{ loop.index }} OF {{ questions|length }}</div><h2>{{ item.question }}</h2>
+        {% for option in item.options %}<label class="quiz-option"><input type="radio" name="question_{{ item.id }}" value="{{ option }}"> {{ option }}</label>{% endfor %}
+        <button class="btn btn-outline-dark source-button" type="button" data-source-url="{{ url_for('student_pdf_quiz_source', quiz_id=quiz.id, question_id=item.id) }}">View Source</button>
+      </article>
+      {% endfor %}
+      <div class="d-flex gap-2 mt-4"><button class="btn btn-outline-dark" type="button" id="quiz-previous">Previous</button><button class="btn btn-dark" type="button" id="quiz-next">Next</button><button class="btn btn-teal d-none" type="submit" id="quiz-submit">Submit Quiz</button></div>
+    </form>
+  </section>
+</div>
+<script>
+  const questions = [...document.querySelectorAll('.pdf-question')];
+  let index = 0;
+  const show = () => { questions.forEach((item, itemIndex) => item.classList.toggle('d-none', itemIndex !== index)); document.getElementById('quiz-previous').disabled = index === 0; document.getElementById('quiz-next').classList.toggle('d-none', index === questions.length - 1); document.getElementById('quiz-submit').classList.toggle('d-none', index !== questions.length - 1); };
+  document.getElementById('quiz-previous').addEventListener('click', () => { if (index) { index -= 1; show(); } });
+  document.getElementById('quiz-next').addEventListener('click', () => { if (index < questions.length - 1) { index += 1; show(); } });
+  document.querySelectorAll('.source-button').forEach(button => button.addEventListener('click', async () => { const data = await fetch(button.dataset.sourceUrl).then(response => response.json()); alert(`Question generated from ${data.filename}, Page ${data.page}\n\n${data.quote}`); }));
+  const timer = document.getElementById('quiz-timer');
+  if (timer) { let seconds = Number(timer.dataset.seconds); const tick = () => { timer.textContent = `Time left: ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; if (seconds <= 0) document.getElementById('pdf-quiz-form').submit(); seconds -= 1; }; tick(); setInterval(tick, 1000); }
+  show();
+</script>
+{% endblock %}

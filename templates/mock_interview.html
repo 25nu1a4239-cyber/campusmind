@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Interview in progress | CampusMind AI{% endblock %}
+{% block content %}
+<div class="container-fluid page-wrap interview-shell">
+  <div class="interview-live-heading"><div><div class="eyebrow">🎤 AI INTERVIEWER</div><h1>{{ interview.target_role }}</h1><p class="muted">{{ interview.interview_type }} · {{ interview.difficulty }} · {{ interview.mode|replace('_', ' ')|title }}</p></div><div class="interview-timer" data-minutes="{{ interview.duration }}"><small>TIME</small><strong data-timer>{{ interview.duration }}:00</strong></div></div>
+  <div class="interview-progress-row"><span>Question {{ current.question_order }} of {{ interview.total_questions }}</span><div class="interview-progress"><i style="width:{{ (answered_count / interview.total_questions * 100)|round|int }}%"></i></div><span>{{ (answered_count / interview.total_questions * 100)|round|int }}%</span></div>
+  <div class="interview-live-grid">
+    <main>
+      <section class="surface question-card-live"><div class="question-category">{{ current.category }}{% if current.is_follow_up %} · Adaptive follow-up{% endif %}</div><h2>{{ current.question_text }}</h2><small>Use your own stored experience and be specific where you can.</small></section>
+      <form method="post" class="surface answer-panel" id="answer-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="interview_id" value="{{ interview.id }}"><textarea name="answer" id="answer-box" rows="9" placeholder="Type your answer here..."></textarea>
+        <div class="answer-actions"><button class="btn btn-outline-dark" id="speak-button" type="button">🎙️ Start speaking</button><button class="btn btn-teal" name="action" value="answer" type="submit">➡️ Submit answer</button><button class="btn btn-outline-dark" name="action" value="skip" type="submit">⏭️ Skip</button><button class="btn btn-outline-danger ms-auto" name="action" value="end" type="submit">🛑 End interview</button></div><small id="voice-status" class="muted"></small>
+      </form>
+      {% if interview.instant_feedback and feedback %}<section class="surface instant-feedback"><div class="eyebrow">LAST ANSWER FEEDBACK</div><p>{{ feedback.feedback }}</p><strong>Scores: {{ feedback.relevance_score|round|int }}/10 relevance · {{ feedback.technical_score|round|int }}/10 technical · {{ feedback.completeness_score|round|int }}/10 completeness · {{ feedback.clarity_score|round|int }}/10 clarity</strong></section>{% endif %}
+    </main>
+    <aside class="surface interview-sidebar"><div class="eyebrow">INTERVIEW SIGNALS</div><div class="live-stat"><span>Role</span><strong>{{ interview.target_role }}</strong></div><div class="live-stat"><span>Answers recorded</span><strong>{{ answered_count }}</strong></div><div class="live-stat"><span>Adaptive mode</span><strong>{{ 'On' if interview.adaptive else 'Off' }}</strong></div><p class="prototype-note">Voice transcription stays in this answer box for your review. The system does not infer emotion or mental state from voice.</p></aside>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script>
+const speakButton=document.getElementById('speak-button'),answerBox=document.getElementById('answer-box'),voiceStatus=document.getElementById('voice-status');
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){const recognition=new SpeechRecognition();recognition.interimResults=true;recognition.continuous=false;recognition.onstart=()=>{speakButton.textContent='⏹️ Listening...';voiceStatus.textContent='Speak now, then review the transcription.';};recognition.onresult=(event)=>{answerBox.value=Array.from(event.results).map(result=>result[0].transcript).join(' ');};recognition.onend=()=>{speakButton.textContent='🎙️ Start speaking';};recognition.onerror=()=>{voiceStatus.textContent='Voice input was unavailable. You can type your answer instead.';speakButton.textContent='🎙️ Start speaking';};speakButton.addEventListener('click',()=>recognition.start());}else{speakButton.disabled=true;voiceStatus.textContent='Voice input is not supported in this browser. Type your answer instead.';}
+const timer=document.querySelector('[data-timer]'), timerWrap=document.querySelector('[data-minutes]');let remaining=Number(timerWrap.dataset.minutes)*60;setInterval(()=>{if(remaining<=0)return;remaining-=1;timer.textContent=`${String(Math.floor(remaining/60)).padStart(2,'0')}:${String(remaining%60).padStart(2,'0')}`;},1000);
+</script>{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Faculty Dashboard | CampusMind AI{% endblock %}
+{% block content %}
+<div class="container-fluid page-wrap faculty-shell">
+  <div class="faculty-heading"><div><div class="eyebrow">FACULTY VIEW / CAMPUS-WIDE</div><h1>See who needs a closer look.</h1><p class="muted">Campus-wide academic signals across all {{ total_students }} students. Your home department is {{ department.name }}.</p></div><div class="faculty-header-actions"><span class="scope-badge animated-number" data-target="{{ total_students }}">0</span><a class="btn btn-dark" href="{{ url_for('faculty_attendance') }}">Record Today's Attendance</a><form method="post" action="{{ url_for('logout') }}" class="d-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="btn btn-outline-dark">Logout</button></form></div></div>
+
+  <div class="faculty-header-actions mb-3"><a class="btn btn-outline-dark" href="{{ url_for('faculty_timetable') }}">My Subject Timetable</a><a class="btn btn-teal" href="{{ url_for('assignment_evaluator') }}">AI Assignment Evaluator</a><a class="btn btn-outline-dark" href="{{ url_for('assignment_evaluator_dashboard') }}">Evaluation dashboard</a></div>
+  <div class="faculty-metric-grid">
+    <div class="metric-card faculty-metric"><span>Total Students</span><strong class="animated-number" data-target="{{ total_students }}">0</strong><small>campus-wide view</small></div>
+    <div class="metric-card faculty-metric"><span>Average Attendance</span><strong class="animated-number" data-target="{{ average_attendance }}" data-suffix="%">0</strong><small>current view</small></div>
+    <div class="metric-card faculty-metric"><span>Average Marks</span><strong class="animated-number" data-target="{{ average_marks }}" data-suffix="%">0</strong><small>current view</small></div>
+    <div class="metric-card faculty-metric risk-low"><span>Low Risk Students</span><strong class="animated-number" data-target="{{ risk_counts.LOW }}">0</strong><small>supporting momentum</small></div>
+    <div class="metric-card faculty-metric risk-medium"><span>Medium Risk Students</span><strong class="animated-number" data-target="{{ risk_counts.MEDIUM }}">0</strong><small>worth a check-in</small></div>
+    <div class="metric-card faculty-metric risk-high"><span>High Risk Students</span><strong class="animated-number" data-target="{{ risk_counts.HIGH }}">0</strong><small>prioritize support</small></div>
+  </div>
+
+  <section class="surface faculty-workload-panel">
+    <div class="filter-heading workload-heading"><div><div class="eyebrow">FACULTY WORKLOAD &amp; TIME MANAGEMENT</div><h2>Keep teaching time intentional.</h2><p class="muted mb-0">A live view of your timetable, academic tasks, and available periods.</p></div><span class="workload-status workload-{{ workload.workload_tone }}">{{ workload.workload_percent }}% · {{ workload.workload_level }}</span></div>
+    <div class="workload-summary-grid">
+      <div class="workload-stat"><span>Teaching Hours</span><strong>{{ workload.teaching_hours }} hrs/week</strong><small>{{ workload.teaching_periods }} timetable periods</small></div>
+      <div class="workload-stat"><span>Sections</span><strong>{{ workload.sections|length }}</strong><small>from your timetable</small></div>
+      <div class="workload-stat"><span>Pending Tasks</span><strong>{{ workload.pending_task_count }}</strong><small>requiring your action</small></div>
+      <div class="workload-stat"><span>Available Time</span><strong>{{ workload.available_hours }} hrs</strong><small>{{ workload.available_slots|length }} periods today</small></div>
+      <div class="workload-stat"><span>Workload</span><strong>{{ workload.workload_percent }}%</strong><small>{{ workload.workload_level }}</small></div>
+    </div>
+
+    <div class="workload-content-grid">
+      <div class="workload-column">
+        <div class="workload-subheading"><div><div class="eyebrow">TODAY'S WORKLOAD · {{ workload.today_label }}</div><h3>Today's schedule</h3></div><a class="text-link" href="{{ url_for('faculty_timetable') }}">Open timetable →</a></div>
+        <div class="today-schedule">{% for item in workload.today_schedule %}<div class="schedule-row schedule-{{ item.kind }}"><time>{{ item.time_label }}</time>{% if item.kind == 'class' %}<div><strong>{{ item.entry.subject_record.name if item.entry.subject_record else item.entry.subject }}</strong><small>{{ item.entry.branch }}-{{ item.entry.section }}</small></div>{% elif item.kind == 'lunch' %}<div><strong>🍱 Lunch</strong></div>{% else %}<div><strong>Available</strong></div>{% endif %}</div>{% else %}<p class="muted">No schedule recorded for today.</p>{% endfor %}</div>
+        <div class="available-time-note"><strong>Available time today</strong><span>{% if workload.available_slots %}{{ workload.available_slots|join(', ') }}{% else %}No free class periods{% endif %}</span><small>Recommended: {% if workload.pending_tasks %}{{ workload.pending_tasks[0].kind|lower }}{% else %}student support{% endif %}</small></div>
+      </div>
+      <div class="workload-column workload-insight-column">
+        <div class="workload-subheading"><div><div class="eyebrow">AI TIME MANAGEMENT</div><h3>One useful next step</h3></div><span class="ai-mark">AI</span></div>
+        <p class="workload-insight">{{ workload.insight }}</p>
+        <div class="workload-breakdown"><div><span>Teaching Load</span><strong>{{ workload.teaching_load }} hrs</strong></div><div><span>Academic Tasks</span><strong>{{ workload.academic_task_hours }} hrs</strong></div><div><span>Evaluation Load</span><strong>{{ workload.evaluation_hours }} hrs</strong></div><div><span>Attendance Responsibilities</span><strong>{{ workload.attendance_hours }} hrs</strong></div></div>
+        <div class="workload-actions"><a class="btn btn-teal" href="{{ url_for('assignment_evaluator_dashboard') }}">View Recommendations</a><a class="text-link" href="{{ url_for('faculty_feedback_history') }}">Feedback history →</a></div>
+      </div>
+    </div>
+
+    <div class="workload-lower-grid">
+      <div><div class="workload-subheading"><div><div class="eyebrow">PENDING ACADEMIC TASKS</div><h3>What needs attention</h3></div><span class="small muted">{{ workload.pending_task_count }} total</span></div><div class="pending-task-list">{% for task in workload.pending_tasks[:5] %}<div class="pending-task"><span class="task-dot task-{{ task.severity }}"></span><div><strong>{{ task.title }}</strong><small>{{ task.kind }} · {{ task.due_label }} · {{ task.estimate_label }}</small></div>{% if task.assignment_id %}<a class="text-link" href="{{ url_for('evaluate_assignment_submission', assignment_id=task.assignment_id, submission_id=task.submission_id) }}">Review</a>{% endif %}</div>{% else %}<p class="muted">No pending academic tasks.</p>{% endfor %}</div><div class="workload-actions"><a class="text-link" href="{{ url_for('assignment_evaluator_dashboard') }}">View all tasks →</a></div></div>
+      <div><div class="workload-subheading"><div><div class="eyebrow">WEEKLY WORKLOAD</div><h3>Teaching periods + due tasks</h3></div></div><div class="weekly-workload">{% for item in workload.weekly_workload %}<div class="weekly-row"><span>{{ item.day[:3] }}</span><div class="weekly-track"><i style="width: {{ item.width }}%"></i></div><strong>{{ item.total }}</strong><small>{{ item.periods }} classes{% if item.tasks %} · {{ item.tasks }} task{% if item.tasks != 1 %}s{% endif %}{% endif %}</small></div>{% endfor %}</div></div>
+      <div><div class="workload-subheading"><div><div class="eyebrow">MY SECTIONS</div><h3>{{ workload.sections|length }} sections</h3></div></div><div class="section-chip-list">{% for section in workload.sections %}<span>{{ section }}</span>{% else %}<p class="muted">No timetable sections assigned.</p>{% endfor %}</div><div class="ai-plan"><div class="eyebrow">AI RECOMMENDED PLAN</div>{% for item in workload.plan %}<p>✓ {{ item }}</p>{% else %}<p class="muted">Keep available time open for support.</p>{% endfor %}</div></div>
+    </div>
+  </section>
+
+  <section class="surface faculty-filter-panel">
+    <div class="filter-heading"><div><div class="eyebrow">CAMPUS STUDENT EXPLORER</div><h3>Find a student signal</h3></div><a class="text-link" href="{{ url_for('faculty_dashboard') }}">Clear filters</a></div>
+    <form method="get" class="faculty-filters">
+      <label>Scope<input value="All campus students" disabled></label>
+      <label>Year<select name="year"><option value="">All years</option>{% for year in years %}<option value="{{ year }}" {% if selected_year == year %}selected{% endif %}>Year {{ year }}</option>{% endfor %}</select></label>
+      <label>Section<select name="section"><option value="">All sections</option>{% for section in sections %}<option value="{{ section }}" {% if selected_section == section %}selected{% endif %}>Section {{ section }}</option>{% endfor %}</select></label>
+      <label>Subject<select name="subject"><option value="">All subjects</option>{% for subject in subjects %}<option value="{{ subject.id }}" {% if selected_subject == subject.id %}selected{% endif %}>{{ subject.code }} · {{ subject.name }}</option>{% endfor %}</select></label>
+      <label>Risk<select name="risk"><option value="">All risk levels</option><option value="LOW" {% if selected_risk == 'LOW' %}selected{% endif %}>Low</option><option value="MEDIUM" {% if selected_risk == 'MEDIUM' %}selected{% endif %}>Medium</option><option value="HIGH" {% if selected_risk == 'HIGH' %}selected{% endif %}>High</option></select></label>
+      <button class="btn btn-dark filter-button" type="submit">Apply filters</button>
+    </form>
+  </section>
+
+  <section class="surface attention-panel"><div class="filter-heading"><div><div class="eyebrow">EARLY SUPPORT QUEUE</div><h3>Students Requiring Attention</h3></div><span class="small muted">Medium and high risk signals</span></div><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Student</th><th>Department</th><th>Attendance</th><th>Average Marks</th><th>Risk</th><th>Action</th></tr></thead><tbody>{% for row in attention %}<tr><td><a class="student-table-link" href="{{ url_for('student_profile', student_id=row.student.id) }}"><strong>{{ row.student.user.name }}</strong><small>{{ row.student.student_id }}</small></a></td><td>{{ row.student.department.code }}</td><td>{{ row.student.attendance|round|int }}%</td><td>{{ row.student.average_grade|round|int }}%</td><td><span class="pill pill-{{ row.risk.level|lower }}">{{ row.risk.level }} · {{ row.risk.score }}</span></td><td><a class="text-link" href="{{ url_for('student_profile', student_id=row.student.id) }}">Review profile →</a></td></tr>{% else %}<tr><td colspan="6" class="empty-table">No medium or high risk students in this view.</td></tr>{% endfor %}</tbody></table></div></section>
+
+  <section class="surface faculty-table-panel">
+    <div class="filter-heading"><div><div class="eyebrow">CAMPUS STUDENT RECORDS</div><h3>Student overview</h3></div><span class="small muted">{{ result_count }} of {{ total_students }} result{% if result_count != 1 %}s{% endif %}</span></div>
+    <div class="table-responsive"><table class="table align-middle faculty-table"><thead><tr><th>Student</th><th>Roll Number</th><th>Attendance</th><th>Average Marks</th><th>Risk</th><th>Trend</th><th>Action</th></tr></thead><tbody>{% for row in rows %}<tr><td><a class="student-table-link" href="{{ url_for('student_profile', student_id=row.student.id) }}"><strong>{{ row.student.user.name }}</strong><small>{{ row.student.program }}</small></a></td><td>{{ row.student.student_id }}</td><td>{{ row.student.attendance|round|int }}%</td><td>{{ row.student.average_grade|round|int }}%</td><td><span class="pill pill-{{ row.risk.level|lower }}">{{ row.risk.level }} · {{ row.risk.score }}</span></td><td><span class="trend-{{ row.trend.label|lower|replace(' ', '-') }}">{{ row.trend.label }}{% if row.trend.delta %} · {{ '%+.1f'|format(row.trend.delta) }}{% endif %}</span></td><td><a class="text-link" href="{{ url_for('student_profile', student_id=row.student.id) }}">Open profile →</a></td></tr>{% else %}<tr><td colspan="7" class="empty-table">No students match the selected filters.</td></tr>{% endfor %}</tbody></table></div>
+  </section>
+</div>
+{% endblock %}

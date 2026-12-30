@@ -1,0 +1,123 @@
+  <div class="dashboard-actions"><a class="btn btn-outline-dark" href="{{ url_for('student_timetable') }}">📅 My Class Timetable</a><a class="btn btn-teal" href="{{ url_for('learning_path') }}">🎯 Build My Learning Path</a>
+{% extends 'base.html' %}
+{% block title %}Student Dashboard | CampusMind AI{% endblock %}
+{% block content %}
+<div class="container-fluid dashboard-shell">
+  <div class="dashboard-heading">
+    <div>
+      <div class="eyebrow">STUDENT SUCCESS / PERSONAL OVERVIEW</div>
+      <h1>Good morning, {{ student.user.name.split(' ')[0] }}.</h1>
+      <p class="muted">Your latest academic signals, translated into a useful next step.</p>
+    </div>
+    <div class="dashboard-actions"><a class="btn btn-teal" href="{{ url_for('learning_path') }}">🎯 Build My Learning Path</a><a class="btn btn-dark" href="{{ url_for('student_pdf_quiz') }}">📄 AI PDF Quiz Generator</a><a class="btn btn-dark" href="{{ url_for('mock_interview') }}">🎤 AI Mock Interview</a><button id="ai-explain-button" class="btn btn-dark" type="button" data-explanation-url="{{ url_for('student_ai_explanation') }}">✨ AI Explain This</button><a class="btn btn-outline-dark" href="{{ url_for('ai_assistant') }}">Ask your AI coach <span>↗</span></a><a class="btn btn-outline-dark" href="{{ url_for('student_feedback') }}">Faculty feedback</a></div>
+  </div>
+  {% if demo_mode %}<div class="demo-workflow"><span>DEMO FLOW</span><a href="{{ url_for('performance') }}">Academic Risk</a><b>→</b><a href="#ai-explanation-panel">AI Explain This</a><b>→</b><a href="{{ url_for('ai_assistant') }}">AI Assistant</a><b>→</b><a href="{{ url_for('study_plan') }}">7-Day Plan</a><b>→</b><a href="{{ url_for('career_twin') }}">Career Twin</a></div>{% endif %}
+
+  <section class="student-identity surface">
+    <div class="student-avatar">{{ student.user.name[0] }}</div>
+    <div class="identity-main">
+      <div class="eyebrow">ACTIVE STUDENT PROFILE</div>
+      <h2>{{ student.user.name }}</h2>
+      <div class="identity-meta">
+        <span><small>Roll number</small>{{ student.student_id }}</span>
+        <span><small>Department</small>{{ student.department.name }}</span>
+        <span><small>Year</small>{{ student.year }}</span>
+        <span><small>Section</small>{{ student.section }}</span>
+      </div>
+    </div>
+    <div class="health-score">
+      <small>Academic Health Score</small>
+      <strong class="animated-number" data-target="{{ health_score }}" data-suffix="/100">0</strong>
+      <span class="health-status">{% if health_score >= 75 %}Strong momentum{% elif health_score >= 55 %}Worth watching{% else %}Needs support{% endif %}</span>
+    </div>
+  </section>
+
+  <div class="metric-grid">
+    <section class="metric-card dashboard-metric">
+      <div class="metric-icon teal">◌</div><span>Attendance</span>
+      <strong class="animated-number" data-target="{{ student.attendance|round|int }}" data-suffix="%">0</strong>
+      <div class="metric-bar"><i style="width: {{ student.attendance }}%"></i></div>
+      <small class="metric-note">Across {{ student.attendances|length }} recorded classes</small>
+    </section>
+    <section class="metric-card dashboard-metric">
+      <div class="metric-icon gold">↗</div><span>Average marks</span>
+      <strong class="animated-number" data-target="{{ student.average_grade|round|int }}" data-suffix="%">0</strong>
+      <div class="metric-bar gold-bar"><i style="width: {{ student.average_grade }}%"></i></div>
+      <small class="metric-note">{{ student.marks|length }} assessments recorded</small>
+    </section>
+    <section class="metric-card dashboard-metric">
+      <div class="metric-icon coral">!</div><span>Risk score</span>
+      <strong class="animated-number" data-target="{{ risk.score }}" data-suffix="/100">0</strong>
+      <div class="metric-bar coral-bar"><i style="width: {{ risk.score }}%"></i></div>
+      <small class="metric-note">Academic risk · {{ risk.level }} attention</small>
+    </section>
+    <section class="metric-card dashboard-metric">
+      <div class="metric-icon blue">✦</div><span>Career readiness</span>
+      <strong class="animated-number" data-target="{{ career_readiness }}" data-suffix="%">0</strong>
+      <div class="metric-bar blue-bar"><i style="width: {{ career_readiness }}%"></i></div>
+      <small class="metric-note">Across {{ student.student_skills|length }} tracked skills</small>
+    </section>
+  </div>
+
+  <section class="prototype-banner">
+    <div class="prototype-badge">MODEL NOTE</div>
+    <div><strong>Academic Risk Prediction is a hackathon prototype.</strong><p>{{ risk.explanation }} It uses a Random Forest trained on demo data and is not a guaranteed academic prediction or a medical assessment.</p></div>
+  </section>
+
+  <section id="ai-explanation-panel" class="surface ai-explanation-panel d-none" aria-live="polite">
+    <div class="panel-heading"><div><div class="eyebrow">CAMPUSMIND / GROUNDED EXPLANATION</div><h3>Why this risk signal?</h3></div><span id="ai-explanation-risk" class="pill pill-watch"></span></div>
+    <p id="ai-explanation-summary" class="explanation-summary"></p>
+    <div class="explanation-columns"><div><div class="eyebrow">MAIN FACTORS</div><ul id="ai-main-factors" class="explanation-list"></ul></div><div><div class="eyebrow">RECOMMENDED ACTIONS</div><ul id="ai-recommended-actions" class="explanation-list"></ul></div></div>
+    <p id="ai-explanation-disclaimer" class="small muted explanation-disclaimer"></p>
+  </section>
+
+  <div class="chart-grid">
+    <section class="surface dashboard-panel chart-panel">
+      <div class="panel-heading"><div><div class="eyebrow">ACADEMICS / SUBJECTS</div><h3>Subject performance</h3></div><span class="panel-tag">Marks</span></div>
+      <div id="subject-performance-chart" class="dashboard-chart"></div>
+    </section>
+    <section class="surface dashboard-panel chart-panel">
+      <div class="panel-heading"><div><div class="eyebrow">ACADEMICS / MOMENTUM</div><h3>Performance trend</h3></div><span class="panel-tag">Timeline</span></div>
+      <div id="performance-trend-chart" class="dashboard-chart"></div>
+    </section>
+    <section class="surface dashboard-panel chart-panel wide-chart">
+      <div class="panel-heading"><div><div class="eyebrow">PRESENCE / SUBJECTS</div><h3>Attendance by subject</h3></div><span class="panel-tag">Presence</span></div>
+      <div id="attendance-by-subject-chart" class="dashboard-chart"></div>
+    </section>
+  </div>
+
+  <div class="activity-grid">
+    <section class="surface dashboard-panel">
+      <div class="panel-heading"><div><div class="eyebrow">FACULTY FEEDBACK</div><h3>Latest finalized feedback</h3></div><a class="text-link" href="{{ url_for('student_feedback') }}">View all →</a></div>
+      {% for item in feedback[:2] %}<div class="recommendation"><span class="rec-dot insight"></span><div><strong>{{ item.feedback_type }}</strong><p>{{ item.feedback_text }}</p><small>{{ item.faculty.user.name }} · {{ item.updated_at.strftime('%b %d, %Y') }}</small></div></div>{% else %}<p class="muted empty-state">No finalized faculty feedback yet.</p>{% endfor %}
+    </section>
+    <section class="surface dashboard-panel">
+      <div class="panel-heading"><div><div class="eyebrow">LATEST RESULTS</div><h3>Recent assessments</h3></div><a class="text-link" href="{{ url_for('performance') }}">View all →</a></div>
+      <div class="activity-list">
+        {% for mark in assessments %}
+        <div class="activity-row"><div class="activity-avatar">{{ mark.subject.code[:2] }}</div><div class="activity-copy"><strong>{{ mark.assessment_name }}</strong><small>{{ mark.subject.name }}</small></div><b class="score-value">{{ mark.percentage|round|int }}%</b></div>
+        {% else %}<p class="muted empty-state">No assessments have been recorded yet.</p>{% endfor %}
+      </div>
+    </section>
+    <section class="surface dashboard-panel">
+      <div class="panel-heading"><div><div class="eyebrow">WHAT IS NEXT</div><h3>Pending assignments</h3></div><a class="text-link" href="{{ url_for('study_plan') }}">Plan it →</a></div>
+      <div class="activity-list">
+        {% for assignment in pending_assignments[:4] %}
+        <div class="activity-row assignment-row"><div class="assignment-date"><b>{{ assignment.due_date.strftime('%d') }}</b><small>{{ assignment.due_date.strftime('%b') }}</small></div><div class="activity-copy"><strong>{{ assignment.title }}</strong><small>{{ assignment.subject.code }} · {{ assignment.status|capitalize }}</small></div></div>
+        {% else %}<p class="muted empty-state">You are all caught up.</p>{% endfor %}
+      </div>
+    </section>
+    <section class="surface dashboard-panel recommendations-panel">
+      <div class="panel-heading"><div><div class="eyebrow">CAMPUSMIND INSIGHT</div><h3>AI recommendations</h3></div><a class="text-link" href="{{ url_for('ai_assistant') }}">Ask coach →</a></div>
+      {% for item in recommendations %}<div class="recommendation"><span class="rec-dot {{ item.kind }}"></span><div><strong>{{ item.title }}</strong><p>{{ item.message }}</p></div></div>{% else %}<p class="muted empty-state">No recommendations yet.</p>{% endfor %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  renderPlot('subject-performance-chart', {{ subject_performance_chart|safe }});
+  renderPlot('performance-trend-chart', {{ performance_trend_chart|safe }});
+  renderPlot('attendance-by-subject-chart', {{ attendance_by_subject_chart|safe }});
+</script>
+{% endblock %}

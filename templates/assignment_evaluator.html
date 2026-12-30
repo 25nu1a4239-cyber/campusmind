@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}AI Assignment Evaluator | CampusMind AI{% endblock %}
+{% block content %}<div class="container-fluid page-wrap evaluator-shell"><div class="evaluator-heading"><div><div class="eyebrow">FACULTY / AI ASSISTED REVIEW</div><h1>AI Assignment Evaluator</h1><p class="muted">Create rubric-based assignments and review AI suggestions before finalizing grades.</p></div><a class="btn btn-outline-dark" href="{{ url_for('assignment_evaluator_dashboard') }}">Analytics</a></div>
+<section class="surface evaluator-create"><div class="eyebrow">CREATE ASSIGNMENT</div><form method="post" id="assignment-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="rubric_json" id="rubric-json"><div class="evaluator-form-grid"><label>Title<input name="title" id="assignment-title" required maxlength="180"></label><label>Subject<select name="subject_id" id="subject-select" required>{% for subject in subjects %}<option value="{{ subject.id }}">{{ subject.code }} · {{ subject.name }}</option>{% endfor %}</select></label><label>Course / Branch<input name="course_branch"></label><label>Section<input name="section" value="A" maxlength="20"></label><label>Unit / Topic<input name="unit_topic" id="unit-topic"></label><label>Deadline<input name="deadline" type="datetime-local" required></label><label>Maximum marks<input name="max_marks" type="number" min="1" value="100" required></label><label>Difficulty<select name="difficulty"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></label><label>Assignment type<select name="assignment_type"><option>Theory</option><option>Programming</option><option>Problem Solving</option><option>Case Study</option><option>Project</option><option>Mixed</option></select></label><label>Programming language<input name="programming_language" value="None"></label></div><div class="evaluator-row-actions" style="margin: 0 0 1rem; justify-content:flex-start;"><button class="btn btn-outline-dark" id="generate-assignment" type="button">Generate subject assignment</button></div><label>Description<textarea name="description" id="assignment-description" rows="2"></textarea></label><label>Instructions<textarea name="instructions" id="assignment-instructions" rows="5" required></textarea></label><label>Reference answer / model solution (optional)<textarea name="reference_answer" id="assignment-reference" rows="3"></textarea></label><div class="rubric-builder"><div class="panel-heading"><div><div class="eyebrow">EVALUATION RUBRIC</div><h3>Criteria weights must total 100%</h3></div><button class="btn btn-outline-dark" id="add-criterion" type="button">Add criterion</button></div><div id="criteria"></div><strong id="rubric-total">Total: 0%</strong></div><button class="btn btn-teal" type="submit">Create assignment</button></form></section>
+<section class="surface evaluator-list"><div class="eyebrow">YOUR ASSIGNMENTS</div>{% for assignment in assignments %}<article class="evaluator-assignment-row"><div><span>{{ assignment.subject.code }} · Section {{ assignment.section }}</span><h3>{{ assignment.title }}</h3><small>{{ assignment.submissions|length }} submissions · Due {{ assignment.deadline.strftime('%b %d, %H:%M') }}</small></div><div class="evaluator-row-actions"><a class="btn btn-outline-dark" href="{{ url_for('assignment_evaluator_dashboard') }}">Review submissions</a></div></article>{% else %}<p class="muted">No evaluator assignments created yet.</p>{% endfor %}</section></div>{% endblock %}
+{% block scripts %}<script>
+const criteria=document.getElementById('criteria'), total=document.getElementById('rubric-total'), json=document.getElementById('rubric-json');
+const titleInput=document.getElementById('assignment-title');
+const descriptionInput=document.getElementById('assignment-description');
+const instructionsInput=document.getElementById('assignment-instructions');
+const referenceInput=document.getElementById('assignment-reference');
+const subjectSelect=document.getElementById('subject-select');
+const unitTopicInput=document.getElementById('unit-topic');
+function refresh(){let sum=0;const values=[...criteria.querySelectorAll('.criterion-row')].map(row=>{const weight=Number(row.querySelector('[data-weight]').value)||0;sum+=weight;return{name:row.querySelector('[data-name]').value,description:row.querySelector('[data-description]').value,weight};});total.textContent=`Total: ${sum}%`;total.className=sum===100?'rubric-valid':'rubric-invalid';json.value=JSON.stringify(values);}
+function addRow(name='',description='',weight=''){const row=document.createElement('div');row.className='criterion-row';row.innerHTML=`<input data-name placeholder="Criterion name" value="${name}"><input data-description placeholder="Description" value="${description}"><input data-weight type="number" min="0" max="100" placeholder="Weight %" value="${weight}"><button type="button" class="btn btn-sm btn-outline-danger">Remove</button>`;row.querySelector('button').onclick=()=>{row.remove();refresh();};row.querySelectorAll('input').forEach(input=>input.oninput=refresh);criteria.append(row);refresh();}
+function buildSubjectAssignment(){
+  const option = subjectSelect.selectedOptions[0];
+  const subjectName = option ? option.textContent.split('·').slice(1).join('·').trim() || option.textContent.trim() : 'Selected subject';
+  const unitTopic = unitTopicInput.value.trim() || 'core concepts';
+  const assignmentType = document.querySelector('[name="assignment_type"]').value || 'Theory';
+  const difficulty = document.querySelector('[name="difficulty"]').value || 'Intermediate';
+  const maxMarks = Number(document.querySelector('[name="max_marks"]').value || 100);
+  const language = document.querySelector('[name="programming_language"]').value || 'None';
+  const suffix = titleInput.value.trim() ? titleInput.value.trim() : 'Unit Assignment';
+  const title = `${subjectName}: ${suffix}`;
+  const description = `This assignment evaluates understanding of ${unitTopic} in ${subjectName}. Students are expected to demonstrate conceptual clarity, analytical thinking, and practical application at ${difficulty.toLowerCase()} level.`;
+  const instructions = [
+    `Assignment title: ${title}`,
+    `Subject: ${subjectName}`,
+    `Unit / Topic: ${unitTopic}`,
+    `Type: ${assignmentType}`,
+    `Difficulty: ${difficulty}`,
+    `Maximum marks: ${maxMarks}`,
+    'Format: Write a structured response with a clear introduction, organized body, and concise conclusion.',
+    `Tasks:`,
+    `1. Explain the key concept of ${unitTopic} in the context of ${subjectName}.`,
+    `2. Apply the relevant theory, examples, or techniques to the given scenario or problem.`,
+    `3. Justify your answer with evidence, reasoning, and supporting details.`,
+    'Submission requirements:',
+    '- Keep the response academically appropriate and well-structured.',
+    '- Support the answer with subject-relevant examples and reasoning.',
+    '- Show the steps or evidence needed to justify the final output.'
+  ].join('\n');
+  const reference = `A strong answer should clearly explain ${unitTopic}, apply the underlying principles from ${subjectName}, and show evidence-based reasoning supported by examples or calculations.`;
+  const rubricData = [
+    ['Conceptual Accuracy', 'Correct understanding of the subject topic and the underlying theory.', 35],
+    ['Application & Analysis', 'Use of relevant examples, methods, and analytical reasoning.', 30],
+    ['Structure & Clarity', 'Clear flow, organization, and presentation of the response.', 20],
+    ['Evidence & Completeness', 'Addresses major requirements with sufficient detail and support.', 15]
+  ];
+  titleInput.value = title;
+  descriptionInput.value = description;
+  instructionsInput.value = instructions;
+  referenceInput.value = reference;
+  criteria.innerHTML = '';
+  rubricData.forEach(([name, descriptionText, weight]) => addRow(name, descriptionText, weight));
+}
+document.getElementById('add-criterion').onclick=()=>addRow();
+subjectSelect.onchange=()=>{if(!titleInput.value.trim())buildSubjectAssignment();};
+document.getElementById('generate-assignment').onclick=buildSubjectAssignment;
+addRow('Correctness','Accuracy and requirement compliance',40);addRow('Concept Understanding','Use of relevant concepts',30);addRow('Presentation','Clear explanation and evidence',30);document.getElementById('assignment-form').onsubmit=()=>{refresh();return [...criteria.querySelectorAll('[data-name]')].every(input=>input.value.trim())&&Number(total.textContent.match(/[0-9.]+/)[0])===100;};
+</script>{% endblock %}
